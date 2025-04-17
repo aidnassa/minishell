@@ -46,10 +46,19 @@ int	gettoken(char **ps, char *pe, char **start, char **end)
 	if (start)
 		*start = s;
 	r = *s;
-	if (r == '|')
+	if (r == '\0')
+		r = 0;
+	else if (r == '|')
 		s++;
 	else if (r == '<')
+	{
 		s++;
+		if (*s == '<')
+		{
+			r = '-';
+			s++;
+		}
+	}
 	else if (r == '>')
 	{
 		s++;
@@ -94,11 +103,13 @@ void	parseline(char *s)
 	while (s < pe)
 	{
 		int t = gettoken(&s, pe, &start, &end);
+		if (t == 0)
+			break;
 		if (t == 'x')
 			buildexeccmd(start, end);
 		else if (t == '|')
 			buildexeccmd(start, end);
-		else if (t == '<' || t == '>' || t == '+')
+		else if (t == '<' || t == '>' || t == '+' || t == '-')
 			buildexeccmd(start, end);
 		else
 		{
