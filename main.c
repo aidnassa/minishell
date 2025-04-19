@@ -225,9 +225,8 @@ t_cmd	*parsepipe(char **pb, char *ep)
 	cmd = parseexec(pb, ep);
 	if (peek(pb, ep, "|"))
 	{
-		
 		gettoken(pb, ep, 0, 0);
-		if (gettoken(pb, ep, 0, 0) != 'x')
+		if (**pb == 0 || **pb == '|' || (*(t_exec *)cmd).argv[0] == 0) // check if the left and right of PIPE have an EXEC;
 		{
 			printf("syntax error\n");
 			return (0);
@@ -312,10 +311,7 @@ t_cmd	*getcmd(char **pb, char *ep)
 
 	cmd = parsepipe(pb, ep);
 	if (*pb != ep)
-	{
-		printf("getcmd: incomplet cmd processing: left: %s\n", *pb);
-		exit(1);
-	}
+		return (0); // error: line processing not completed. example: "ls | | |"
 	bordercmd(cmd);
 	print(cmd);
 	return (cmd);
