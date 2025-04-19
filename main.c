@@ -163,7 +163,7 @@ t_cmd	*parseredir(t_cmd *cmd, char **pb, char *pe)
 
 	while (peek(pb, pe, "<>"))
 	{
-		tkn = gettoken(pb, pe, &s, &e);
+		tkn = gettoken(pb, pe, 0, 0);
 		if (gettoken(pb, pe, &s, &e) != 'x')
 		{
 			printf("syntax error\n");
@@ -221,15 +221,23 @@ t_cmd	*parseexec(char **pb, char *ep)
 t_cmd	*parsepipe(char **pb, char *ep)
 {
 	t_cmd	*cmd;
+
 	cmd = parseexec(pb, ep);
 	if (peek(pb, ep, "|"))
 	{
+		
 		gettoken(pb, ep, 0, 0);
+		if (gettoken(pb, ep, 0, 0) != 'x')
+		{
+			printf("syntax error\n");
+			return (0);
+		}
 		cmd = buildpipe(cmd, parsepipe(pb, ep));
 	}
 	return (cmd);
 }
 
+// for printing
 void	print(t_cmd *cmd)
 {
 	int	i;
