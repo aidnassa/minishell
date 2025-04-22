@@ -68,6 +68,7 @@ size_t	ft_strlen(char *s)
 int	gettoken(char **ps, char *pe, char **start, char **end)
 {
 	int	r;
+	int	c;
 	char *s;
 
 	s = *ps;
@@ -102,7 +103,18 @@ int	gettoken(char **ps, char *pe, char **start, char **end)
 	{
 		r = 'x';
 		while (s < pe && !strchr("<|>", *s))
+		{
+				c = *s;
+				if (c == '\'' || c == '\"')
+				{
+					s++;
+					while (s < pe && *s != c)
+						s++;
+					if (*s != c)
+						printf("quotes not balanced\n");
+				}
 				s++;
+		}
 	}
 	if (end)
 		*end = s;
@@ -110,14 +122,6 @@ int	gettoken(char **ps, char *pe, char **start, char **end)
 		s++;
 	*ps = s;
 	return (r);
-}
-
-t_cmd	*getexec(void)
-{
-	t_cmd	*cmd;
-	cmd = malloc(sizeof(t_cmd));
-	cmd->type = EXEC;
-	return (cmd);
 }
 
 t_cmd	*buildexec(void)
