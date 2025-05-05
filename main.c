@@ -1,52 +1,9 @@
-#include <fcntl.h>
-#include <unistd.h>
-#include <string.h>
-#include <stdlib.h>
-#include <stdio.h>
-#include <readline/readline.h>
-#include <readline/history.h>
 
-#define whitespace "\t\v\n\r "
-
-typedef enum e_type
-{
-	EXEC = 100,
-	PIPE,
-	REDIR
-} t_type;
-
-typedef struct s_cmd
-{
-	t_type	type;
-}	t_cmd;
-
-typedef	struct	s_exec
-{
-	t_type	type;
-	char 	*argv[64];
-	char 	*eargv[64];
-}	t_exec;
-
-typedef struct	s_pipe
-{
-	t_type	type;
-	t_cmd	*left;
-	t_cmd	*right;
-}	t_pipe;
-
-typedef struct s_redir
-{
-	t_type	type;
-	int		fd;
-	int		oflag;
-	char	*f;
-	char	*ef;
-	t_cmd	*cmd;
-} t_redir;
+#include "header.h"
 
 int	peek(char **ps, char *es, char *tokn)
 {
-	char *s;
+	char	*s;
 
 	s = *ps;
 	while (s < es && strchr(whitespace, *s))
@@ -57,7 +14,7 @@ int	peek(char **ps, char *es, char *tokn)
 
 size_t	ft_strlen(char *s)
 {
-	size_t len;
+	size_t	len;
 
 	len = 0;
 	while (*(s++))
@@ -67,9 +24,9 @@ size_t	ft_strlen(char *s)
 
 int	gettoken(char **ps, char *pe, char **start, char **end)
 {
-	int	r;
-	int	c;
-	char *s;
+	int		r;
+	int		c;
+	char	*s;
 
 	s = *ps;
 	while (s < pe && strchr(whitespace, *s))
@@ -104,16 +61,16 @@ int	gettoken(char **ps, char *pe, char **start, char **end)
 		r = 'x';
 		while (s < pe && !strchr("<|>", *s))
 		{
-				c = *s;
-				if (c == '\'' || c == '\"')
-				{
-					s++;
-					while (s < pe && *s != c)
-						s++;
-					if (*s != c)
-						printf("quotes not balanced\n");
-				}
+			c = *s;
+			if (c == '\'' || c == '\"')
+			{
 				s++;
+				while (s < pe && *s != c)
+					s++;
+				if (*s != c)
+					printf("quotes not balanced\n");
+			}
+			s++;
 		}
 	}
 	if (end)
@@ -126,12 +83,12 @@ int	gettoken(char **ps, char *pe, char **start, char **end)
 
 t_cmd	*buildexec(void)
 {
-	t_exec *cmd;
-	
+	t_exec	*cmd;
+
 	cmd = malloc(sizeof(t_exec));
 	memset(cmd, 0, sizeof(t_exec)); // be carfull in this line;
 	cmd->type = EXEC;
-	return ((t_cmd *) cmd);
+	return ((t_cmd *)cmd);
 }
 
 t_cmd	*buildpipe(t_cmd *left, t_cmd *right)
@@ -142,7 +99,7 @@ t_cmd	*buildpipe(t_cmd *left, t_cmd *right)
 	cmd->type = PIPE;
 	cmd->left = left;
 	cmd->right = right;
-	return ((t_cmd *) cmd);
+	return ((t_cmd *)cmd);
 }
 
 t_cmd	*buildredir(t_cmd *cmd, char *s, char *e, int oflag, int fd)
@@ -156,14 +113,14 @@ t_cmd	*buildredir(t_cmd *cmd, char *s, char *e, int oflag, int fd)
 	rcmd->ef = e;
 	rcmd->oflag = oflag;
 	rcmd->fd = fd;
-	return ((t_cmd *) rcmd);
+	return ((t_cmd *)rcmd);
 }
 
 t_cmd	*parseredir(t_cmd *cmd, char **pb, char *pe)
 {
-	int tkn;
-	char *s;
-	char *e;
+	int		tkn;
+	char	*s;
+	char	*e;
 
 	while (peek(pb, pe, "<>"))
 	{
@@ -176,9 +133,9 @@ t_cmd	*parseredir(t_cmd *cmd, char **pb, char *pe)
 		if (tkn == '<')
 			cmd = buildredir(cmd, s, e, O_RDONLY, 0);
 		else if (tkn == '>')
-			cmd = buildredir(cmd, s, e, O_WRONLY|O_CREAT|O_TRUNC, 1);
+			cmd = buildredir(cmd, s, e, O_WRONLY | O_CREAT | O_TRUNC, 1);
 		else if (tkn == '+')
-			cmd = buildredir(cmd, s, e, O_WRONLY|O_CREAT, 1);
+			cmd = buildredir(cmd, s, e, O_WRONLY | O_CREAT | O_APPEND, 1);
 		// heredoc here.
 	}
 	return (cmd);
@@ -230,7 +187,8 @@ t_cmd	*parsepipe(char **pb, char *ep)
 	if (peek(pb, ep, "|"))
 	{
 		gettoken(pb, ep, 0, 0);
-		if (**pb == 0 || **pb == '|' || (*(t_exec *)cmd).argv[0] == 0) // check if the left and right of PIPE have an EXEC;
+		if (**pb == 0 || **pb == '|' || (*(t_exec *)cmd).argv[0] == 0)
+		// check if the left and right of PIPE have an EXEC;
 		{
 			printf("syntax error\n");
 			return (0);
@@ -243,18 +201,18 @@ t_cmd	*parsepipe(char **pb, char *ep)
 // for printing
 void	print(t_cmd *cmd)
 {
-	int	i;
+	int		i;
 	t_exec	*execcmd;
 	t_pipe	*pipecmd;
 	t_redir	*redircmd;
-	
+
 	if (!cmd)
 		return ;
 	if (cmd->type == EXEC)
 	{
 		i = 0;
 		printf("EXEC: ");
-		execcmd = (t_exec *) cmd;
+		execcmd = (t_exec *)cmd;
 		while (execcmd->argv[i] < execcmd->eargv[i])
 		{
 			printf("[%d] %s", i, execcmd->argv[i]);
@@ -265,13 +223,13 @@ void	print(t_cmd *cmd)
 	else if (cmd->type == PIPE)
 	{
 		printf("PIPE: \n");
-		pipecmd = (t_pipe *) cmd;
+		pipecmd = (t_pipe *)cmd;
 		print(pipecmd->left);
 		print(pipecmd->right);
 	}
 	else if (cmd->type == REDIR)
 	{
-		redircmd = (t_redir *) cmd;
+		redircmd = (t_redir *)cmd;
 		printf("REDIR: \nfile: %s\n", redircmd->f);
 		print(redircmd->cmd);
 	}
@@ -285,25 +243,25 @@ void	bordercmd(t_cmd *cmd)
 	t_exec	*execcmd;
 	t_pipe	*pipecmd;
 	t_redir	*redircmd;
-	
+
 	if (!cmd)
 		return ;
 	if (cmd->type == EXEC)
 	{
 		i = 0;
-		execcmd = (t_exec *) cmd;
+		execcmd = (t_exec *)cmd;
 		while (execcmd->argv[i] < execcmd->eargv[i])
 			*execcmd->eargv[i++] = 0;
 	}
 	else if (cmd->type == PIPE)
 	{
-		pipecmd = (t_pipe *) cmd;
+		pipecmd = (t_pipe *)cmd;
 		bordercmd(pipecmd->left);
 		bordercmd(pipecmd->right);
 	}
 	else if (cmd->type == REDIR)
 	{
-		redircmd = (t_redir *) cmd;
+		redircmd = (t_redir *)cmd;
 		*redircmd->ef = 0;
 		bordercmd(redircmd->cmd);
 	}
@@ -321,23 +279,29 @@ t_cmd	*getcmd(char **pb, char *ep)
 	return (cmd);
 }
 
-void	parseline(char *s)
+t_cmd	*parseline(char *s)
 {
-	char *pe;
+	char	*pe;
+	t_cmd	*tree;
 
 	pe = s + ft_strlen(s);
-	getcmd(&s, pe);
+	tree = getcmd(&s, pe);
+	return (tree);
 }
 
 int	main(void)
 {
-	char *s;
+	char	*s;
+	t_cmd	*ast;
 
 	while (1)
 	{
 		s = readline("$ ");
 		if (s[0] != 0)
-			parseline(s);
+		{
+			ast = parseline(s);
+			run_cmd(ast);
+		}
 		free(s);
 	}
 	return (0);
