@@ -6,10 +6,11 @@
 /*   By: aidnassa <aidnassa@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/08 22:51:54 by aidnassa          #+#    #+#             */
-/*   Updated: 2025/05/08 22:51:55 by aidnassa         ###   ########.fr       */
+/*   Updated: 2025/05/10 22:36:47 by aidnassa         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
+#include <stdlib.h>
 #include <unistd.h>
 #include <stdio.h>
 
@@ -23,16 +24,24 @@ size_t	ft_strlen(char *str)
 	return (len);
 }
 
+void	error(char *path)
+{
+	write(2, "cd: ", 4);
+	write(2, path, ft_strlen(path));
+	write(2, ": No such file or directory\n", 28);
+}
 int	main(int argc, char *argv[])
 {
-	(void) argc;
-	(void) argv;
-	char	aa[100];
+	int err;
 
-	chdir(argv[1]);
-	char *a = getcwd(aa, 100);
-	printf("cwd: [%s]\n", a);
-	char *arg[] = {"/bin/ls", "-lha", NULL};
-	execve("/bin/ls", arg, 0);
+	if (argc == 1)
+		err = chdir(getenv("HOME"));
+	else
+		err = chdir(argv[1]);
+	if (err)
+	{
+		error(argv[1]);
+		return (1);	
+	}
 	return (0);
 }
