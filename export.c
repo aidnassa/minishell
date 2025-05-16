@@ -6,7 +6,7 @@
 /*   By: aidnassa <aidnassa@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/11 13:27:10 by aidnassa          #+#    #+#             */
-/*   Updated: 2025/05/11 22:47:57 by aidnassa         ###   ########.fr       */
+/*   Updated: 2025/05/16 22:43:02 by aidnassa         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,6 +35,9 @@ t_env	*newenv(char *name, char *value)
 
 char *expandenv(t_env *env, char *name)
 {
+	char *value;
+
+	value = name;
 	if (*name != '$')
 		return (name);
 	name++;
@@ -44,10 +47,10 @@ char *expandenv(t_env *env, char *name)
 			return (expandenv(env, env->value));
 		env = env->next;
 	}
-	return ("");
+	return (value);
 }
 
-void	addenv(t_env **env, char *p)
+int	addenv(t_env **env, char *p)
 {
 	char	*name;
 	t_env	*tmp;
@@ -55,9 +58,13 @@ void	addenv(t_env **env, char *p)
 	name = p;
 	tmp = *env;
 	while (*p && *p != '=')
+	{
+		if (*p == ' ')
+			return (1);
 		p++;
+	}
 	if (*p == '\0')
-		return ;
+		return (0);
 	if (*p == '=')
 		*p++ = 0;
 	if (!*env)
@@ -66,19 +73,19 @@ void	addenv(t_env **env, char *p)
 	{
 		while (tmp->next)
 		{
-		
 			if (!strcmp(tmp->name, name))
 			{
 				tmp->value = p;
-				return ;
+				return (0);
 			}
 			tmp = tmp->next;
 		}
 		if (!strcmp(tmp->name, name))
-			tmp->value = p;
+			tmp->value = expandenv(tmp, p);
 		else
 			tmp->next = newenv(name, expandenv(tmp, p));
 	}
+	return (0);
 }
 
 t_env	*preenv(char **envp)
@@ -105,26 +112,32 @@ void	listenv(t_env *env)
 		env = env->next;
 	}
 }
-void	_setenv(t_env *env, char argc, char *argv[])
+int	_setenv(t_env *env, char argc, char *argv[])
 {
 	int	i;
+	int	err;
 	
 	i = 0;
+	err = 0;
 	while (++i < argc)
-		addenv(&env, argv[i]);
+		err += addenv(&env, argv[i]);
 	listenv(env);
+	return (err);
 }
 
 int	main(int argc, char *argv[], char *envp[])
 {
 	t_env	*env;
 
-	env = NULL; //preenv(envp);
+	(void)envp;
+	//env = preenv(envp);
+	env = NULL;
 	if (argc == 1)
 	{
 		listenv(env);
 		return (0);
 	}
-	_setenv(env, argc, argv);
+	if (_setenv(env, argc, argv))
+		return (1);
 	return (0);
 }
