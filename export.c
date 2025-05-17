@@ -6,7 +6,7 @@
 /*   By: aidnassa <aidnassa@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/11 13:27:10 by aidnassa          #+#    #+#             */
-/*   Updated: 2025/05/16 22:43:02 by aidnassa         ###   ########.fr       */
+/*   Updated: 2025/05/17 16:25:18 by aidnassa         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -63,7 +63,7 @@ int	addenv(t_env **env, char *p)
 			return (1);
 		p++;
 	}
-	if (*p == '\0')
+	if (*p == '\0') // check if the env is set in a previous command
 		return (0);
 	if (*p == '=')
 		*p++ = 0;
@@ -117,7 +117,7 @@ int	_setenv(t_env *env, char argc, char *argv[])
 	int	i;
 	int	err;
 	
-	i = 0;
+	i = 1; // carefull
 	err = 0;
 	while (++i < argc)
 		err += addenv(&env, argv[i]);
@@ -125,17 +125,45 @@ int	_setenv(t_env *env, char argc, char *argv[])
 	return (err);
 }
 
+void	delenv(t_env *env, char *name)
+{
+	char	*p;
+	t_env	*tmp;
+
+	p = expandenv(env, name);
+	tmp = env;
+	while (tmp)
+	{
+		if (strcmp(tmp->name, p))
+		{
+			
+		}
+		tmp = tmp->next;
+	}
+}
+
+_unsetenv(t_env *env, int argc, char *argv[])
+{
+	int i;
+
+	i = 1;
+	while (++i < argc)
+		delenv(env, argv[i]);
+}
+
 int	main(int argc, char *argv[], char *envp[])
 {
 	t_env	*env;
 
-	(void)envp;
-	//env = preenv(envp);
-	env = NULL;
-	if (argc == 1)
+	env = preenv(envp);
+	if (argc == 2 && strcmp(argv[1], "export"))
 	{
 		listenv(env);
 		return (0);
+	}
+	if (argc == 2 && strcmp(argv[1], "unset"))
+	{
+		_unsetenv(env, argc, argv)
 	}
 	if (_setenv(env, argc, argv))
 		return (1);

@@ -59,7 +59,7 @@ int	gettoken(char **ps, char *pe, char **start, char **end)
 	else
 	{
 		r = 'x';
-		while (s < pe && !strchr("<|>", *s))
+		while (s < pe && !strchr("<|> ", *s))
 		{
 			c = *s;
 			if (c == '\'' || c == '\"')
