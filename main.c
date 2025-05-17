@@ -267,14 +267,43 @@ void	bordercmd(t_cmd *cmd)
 	}
 }
 
+void	fixredir(t_cmd **cmd)
+{
+	t_pipe	*pipecmd;
+	if ((*cmd)->type == PIPE)
+	{
+		pipecmd = (t_pipe *) *cmd;
+		fixredir(&pipecmd->left);
+		fixredir(&pipecmd->right);
+	}
+	else if ((*cmd)->type == REDIR)
+	{
+		t_cmd *head = *cmd;
+		t_cmd *next = head;
+		t_cmd *prev = NULL;
+		while (head->type != EXEC)
+		{
+			t_redir *tmp = (t_redir *) head;
+			next = tmp->cmd;
+			tmp->cmd = prev;
+			prev = head;
+			head = next;
+		}
+		t_redir *aa = (t_redir *) *cmd;
+		aa->cmd = head;
+		*cmd = prev;
+	}
+}
+
 t_cmd	*getcmd(char **pb, char *ep)
 {
 	t_cmd	*cmd;
 
 	cmd = parsepipe(pb, ep);
-	if (*pb != ep)
+	if (!cmd || *pb != ep)
 		return (0); // error: line processing not completed. example: "ls | | |"
 	bordercmd(cmd);
+	fixredir(&cmd);
 	print(cmd);
 	return (cmd);
 }
@@ -300,7 +329,7 @@ int	main(void)
 		if (s[0] != 0)
 		{
 			ast = parseline(s);
-			run_cmd(ast);
+			//run_cmd(ast);
 		}
 		free(s);
 	}
