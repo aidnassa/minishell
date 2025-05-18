@@ -267,14 +267,14 @@ void	bordercmd(t_cmd *cmd)
 	}
 }
 
-void	fixredir(t_cmd **cmd)
+void	revredir(t_cmd **cmd)
 {
 	t_pipe	*pipecmd;
 	if ((*cmd)->type == PIPE)
 	{
 		pipecmd = (t_pipe *) *cmd;
-		fixredir(&pipecmd->left);
-		fixredir(&pipecmd->right);
+		revredir(&pipecmd->left);
+		revredir(&pipecmd->right);
 	}
 	else if ((*cmd)->type == REDIR)
 	{
@@ -303,7 +303,7 @@ t_cmd	*getcmd(char **pb, char *ep)
 	if (!cmd || *pb != ep)
 		return (0); // error: line processing not completed. example: "ls | | |"
 	bordercmd(cmd);
-	fixredir(&cmd);
+	revredir(&cmd);
 	print(cmd);
 	return (cmd);
 }
