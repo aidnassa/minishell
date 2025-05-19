@@ -31,7 +31,6 @@ typedef	struct	s_exec
 {
 	t_type	type;
 	char 	*argv[64];
-	char 	*eargv[64];
 }	t_exec;
 
 typedef struct	s_pipe
@@ -57,7 +56,9 @@ void 	run_exec(t_cmd *ast);
 char	*hundel_quotes(char ch, char c, char **s);
 char	**ft_split(char *s, char c);
 char    *get_path(char *str);
-void run_pipe(t_cmd *ast);
-void run_red(t_cmd *ast);
+void 	run_pipe(t_cmd *ast);
+void 	run_red(t_cmd *ast);
+
+char	*normilize(char *s, char *ep);
 
 #endif 

@@ -17,6 +17,8 @@ size_t	ft_strlen(char *s)
 	size_t	len;
 
 	len = 0;
+	if (!s)
+		return (0);
 	while (*(s++))
 		len++;
 	return (len);
@@ -169,13 +171,10 @@ t_cmd	*parseexec(char **pb, char *ep)
 			printf("parseexec: syntax error");
 			return (0);
 		}
-		cmd->argv[idx] = s;
-		cmd->eargv[idx] = e;
-		idx++;
+		cmd->argv[idx++] = normilize(s, e);
 		rcmd = parseredir(rcmd, pb, ep);
 	}
 	cmd->argv[idx] = 0;
-	cmd->eargv[idx] = 0;
 	return (rcmd);
 }
 
@@ -213,7 +212,7 @@ void	print(t_cmd *cmd)
 		i = 0;
 		printf("EXEC: ");
 		execcmd = (t_exec *)cmd;
-		while (execcmd->argv[i] < execcmd->eargv[i])
+		while (execcmd->argv[i] != NULL)
 		{
 			printf("[%d] %s", i, execcmd->argv[i]);
 			i++;
@@ -239,21 +238,12 @@ void	print(t_cmd *cmd)
 
 void	bordercmd(t_cmd *cmd)
 {
-	int		i;
-	t_exec	*execcmd;
 	t_pipe	*pipecmd;
 	t_redir	*redircmd;
 
 	if (!cmd)
 		return ;
-	if (cmd->type == EXEC)
-	{
-		i = 0;
-		execcmd = (t_exec *)cmd;
-		while (execcmd->argv[i] < execcmd->eargv[i])
-			*execcmd->eargv[i++] = 0;
-	}
-	else if (cmd->type == PIPE)
+	if (cmd->type == PIPE)
 	{
 		pipecmd = (t_pipe *)cmd;
 		bordercmd(pipecmd->left);
@@ -329,7 +319,7 @@ int	main(void)
 		if (s[0] != 0)
 		{
 			ast = parseline(s);
-			//run_cmd(ast);
+			run_cmd(ast);
 		}
 		free(s);
 	}

@@ -49,21 +49,20 @@ void run_pipe(t_cmd *ast)
 
 void run_exec(t_cmd *ast)
 {
-    t_exec *exec;
-    char    *cmd;
-    char **arg;
+	int		pid;
+    char    *path;
+    t_exec	*exec;
 
     if (!ast)
         return ;
     exec = (t_exec *)ast;
-    cmd = exec->argv[0];
-    arg = ft_split(cmd, ' ');
-    if (!arg)
-        return;
-    int pid = fork();
+	if (!exec->argv[0])
+		return ;
+    pid = fork();
     if (pid == 0)
     { 
-        execve(get_path(arg[0]), arg, NULL);
+		path = get_path(exec->argv[0]);
+        execve(path, exec->argv, NULL);
         perror("execv");
     }
     else
@@ -123,63 +122,25 @@ char *str_cat(char *dst, char *src)
 void run_red(t_cmd *ast)
 {
     t_redir *red;
-    static t_redir *file;
     int fd;
     int old_fd;
 
     red = (t_redir *)ast;
     old_fd = dup(red->fd);
-    if (!file)
-        file = red;
-    if(red->fd == 0)
+    fd = open(red->f, red->oflag, 0777);
+    if (fd == -1)
     {
-        if (red->cmd->type == EXEC)
-        {
-            printf("write file: [%s]\n", file->f);
-            fd = open(file->f, file->oflag, 0777);
-            file = 0;
-        }
-        else
-            fd = open(red->f, red->oflag, 0777);
-        if (fd == -1)
-        {    
-            perror("open");
-            return;
-        }
-        if (dup2(fd, 0) == -1)
-        {
-            perror("dup2");
-            close(fd);
-            return;
-        }
-        close(fd);
-        run_cmd(red->cmd);
+		perror("open");
+        return;
     }
-    
-    if(red->fd == 1)
+    if (dup2(fd, red->fd) == -1)
     {
-        if (red->cmd->type == EXEC)
-        {
-            fd = open(red->f, red->oflag, 0777);
-            fd = open(file->f, file->oflag, 0777);
-            file = 0;
-        }
-        else
-            fd = open(red->f, red->oflag, 0777);
-        if (fd == -1)
-        {    
-            perror("open");
-            return;
-        }
-        if (dup2(fd, 1) == -1)
-        {
-            perror("dup2");
-            close(fd);
-            return;
-        }
-        close(fd);
-        run_cmd(red->cmd);
-    }
+		perror("dup2");
+		close(fd);
+		return;
+	}
+	close(fd);
+	run_cmd(red->cmd);
     dup2(old_fd, red->fd);
     return;
 }
