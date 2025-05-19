@@ -127,7 +127,7 @@ void run_red(t_cmd *ast)
 
     red = (t_redir *)ast;
     old_fd = dup(red->fd);
-    fd = open(red->f, red->oflag, 0777);
+    fd = open(red->f, red->oflag, 0644);
     if (fd == -1)
     {
 		perror("open");

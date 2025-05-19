@@ -6,7 +6,7 @@
 /*   By: aidnassa <aidnassa@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/11 13:27:10 by aidnassa          #+#    #+#             */
-/*   Updated: 2025/05/17 16:25:18 by aidnassa         ###   ########.fr       */
+/*   Updated: 2025/05/19 15:59:38 by aidnassa         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -132,23 +132,17 @@ void	delenv(t_env *env, char *name)
 
 	p = expandenv(env, name);
 	tmp = env;
-	while (tmp)
-	{
-		if (strcmp(tmp->name, p))
-		{
-			
-		}
-		tmp = tmp->next;
-	}
+	printf("delete: [%s]\n", p);
 }
 
-_unsetenv(t_env *env, int argc, char *argv[])
+int	_unsetenv(t_env *env, int argc, char *argv[])
 {
 	int i;
 
 	i = 1;
 	while (++i < argc)
 		delenv(env, argv[i]);
+	return (0);
 }
 
 int	main(int argc, char *argv[], char *envp[])
@@ -156,15 +150,13 @@ int	main(int argc, char *argv[], char *envp[])
 	t_env	*env;
 
 	env = preenv(envp);
-	if (argc == 2 && strcmp(argv[1], "export"))
+	if (argc == 2 && !strcmp(argv[1], "export"))
 	{
 		listenv(env);
 		return (0);
 	}
-	if (argc == 2 && strcmp(argv[1], "unset"))
-	{
-		_unsetenv(env, argc, argv)
-	}
+	if (argc > 1 && !strcmp(argv[1], "unset"))
+		return (_unsetenv(env, argc, argv));
 	if (_setenv(env, argc, argv))
 		return (1);
 	return (0);
