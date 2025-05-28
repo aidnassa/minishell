@@ -6,7 +6,7 @@ int	peek(char **ps, char *es, char *tokn)
 	char	*s;
 
 	s = *ps;
-	while (s < es && strchr(whitespace, *s))
+	while (s < es && strchr(whitespaces, *s))
 		s++;
 	*ps = s;
 	return (*s && strchr(tokn, *s));
@@ -31,7 +31,7 @@ int	gettoken(char **ps, char *pe, char **start, char **end)
 	char	*s;
 
 	s = *ps;
-	while (s < pe && strchr(whitespace, *s))
+	while (s < pe && strchr(whitespaces, *s))
 		s++;
 	if (start)
 		*start = s;
@@ -77,7 +77,7 @@ int	gettoken(char **ps, char *pe, char **start, char **end)
 	}
 	if (end)
 		*end = s;
-	while (s < pe && strchr(whitespace, *s))
+	while (s < pe && strchr(whitespaces, *s))
 		s++;
 	*ps = s;
 	return (r);
@@ -138,7 +138,8 @@ t_cmd	*parseredir(t_cmd *cmd, char **pb, char *pe)
 			cmd = buildredir(cmd, s, e, O_WRONLY | O_CREAT | O_TRUNC, 1);
 		else if (tkn == '+')
 			cmd = buildredir(cmd, s, e, O_WRONLY | O_CREAT | O_APPEND, 1);
-		// heredoc here.
+		else if (tkn == '-')
+			cmd = buildheredoc(cmd, s, e, O_CREAT | O_RDWR);
 	}
 	return (cmd);
 }
@@ -229,7 +230,7 @@ void	print(t_cmd *cmd)
 	else if (cmd->type == REDIR)
 	{
 		redircmd = (t_redir *)cmd;
-		printf("REDIR: \nfile: %s\n", redircmd->f);
+		printf("REDIR: \nfile: [%s]\n", redircmd->f);
 		print(redircmd->cmd);
 	}
 	else
@@ -252,6 +253,11 @@ void	bordercmd(t_cmd *cmd)
 	else if (cmd->type == REDIR)
 	{
 		redircmd = (t_redir *)cmd;
+		if (!redircmd->f)
+		{
+			bordercmd(redircmd->cmd);
+			return ;
+		}
 		*redircmd->ef = 0;
 		bordercmd(redircmd->cmd);
 	}
@@ -313,11 +319,21 @@ int	main(void)
 	char	*s;
 	t_cmd	*ast;
 
+	rl_catch_signals = 0;
+	signal(SIGINT, hundlesignal);
+	signal(SIGQUIT, SIG_IGN);
 	while (1)
 	{
 		s = readline("$ ");
-		if (s[0] != 0)
+		if (!s)
 		{
+			clear_history();
+			printf("exit\n");
+			exit(1);
+		}
+		else if (s[0] != 0)
+		{
+			add_history(s);
 			ast = parseline(s);
 			run_cmd(ast);
 		}

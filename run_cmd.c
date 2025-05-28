@@ -64,6 +64,7 @@ void run_exec(t_cmd *ast)
 		path = get_path(exec->argv[0]);
         execve(path, exec->argv, NULL);
         perror("execv");
+        exit(1);
     }
     else
         waitpid(pid, 0, 0);
@@ -126,21 +127,99 @@ void run_red(t_cmd *ast)
     int old_fd;
 
     red = (t_redir *)ast;
-    old_fd = dup(red->fd);
-    fd = open(red->f, red->oflag, 0644);
-    if (fd == -1)
+    if (red->f == NULL)
     {
-		perror("open");
-        return;
+        
+        old_fd = dup(0);
+        dup2(red->fd, 0);
+        close(red->fd);
+        run_cmd(red->cmd);
+        dup2(old_fd, 0);
+        close(old_fd);
     }
-    if (dup2(fd, red->fd) == -1)
+    else
+    { old_fd = dup(red->fd);
+        fd = open(red->f, red->oflag, 0644);
+        if (fd == -1)
+        {
+            perror("open");
+            return;
+        }
+        if (dup2(fd, red->fd) == -1)
+        {
+            perror("dup2");
+            close(fd);
+            return;
+        }
+        close(fd);
+        run_cmd(red->cmd);
+        dup2(old_fd, red->fd);
+    }
+}
+
+
+char    *ft_strdup(char *p, char *pe)
+{
+    size_t    n;
+    char    *s;
+
+    n = (pe - p) + 1;
+    s = malloc(n);
+    if (!s)
+        return (NULL);
+    strlcpy(s, p, n);
+    return (s);
+}
+t_cmd *buildheredoc(t_cmd *cmd, char *s ,char *e, int oflag)
+{
+    char    *str;
+    int fd;
+    int fd2;
+
+    s = ft_strdup(s, e);
+    fd = open("/tmp/filered", oflag, 0644);
+    fd2 = open("/tmp/filered", oflag, 0644);
+    unlink("/tmp/filered");
+    while (1)
     {
-		perror("dup2");
-		close(fd);
-		return;
-	}
-	close(fd);
-	run_cmd(red->cmd);
-    dup2(old_fd, red->fd);
-    return;
+        str = readline(">");
+        if (!str || !str_cmp(str, s))
+        {
+            free(str);
+            break;
+        }
+        write(fd, str, strlen(str));
+        write(fd, "\n", 1);
+        free(str);
+    }
+    close(fd);
+    cmd = buildredir(cmd, NULL, NULL, oflag, fd2);
+    return(cmd);
+}
+
+int str_cmp(char *s1, char *s2)
+{
+    int i;
+
+    i = 0;
+    if (!s1 || !s2)
+        return(1);
+    while (s1[i] && s2[i])
+    {
+        if(s1[i] != s2[i])
+            return(1);
+        i++;
+    }
+    return(s1[i]- s2[i]);
+}
+void hundlesignal(int sig)
+{
+    if(sig == SIGINT)
+    {
+        write(1,"\n", 1);
+        rl_on_new_line();
+        rl_replace_line("",0);
+        rl_redisplay();
+        // sigc = 0;
+    }
 }
