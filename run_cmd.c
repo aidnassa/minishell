@@ -92,11 +92,11 @@ void run_exec(t_cmd *ast)
         {
 			if (cdcmd(exec->argv) == 0)
             {
-                char *pwd = exec->argv[1];
-                if (!pwd)
-                    pwd = strdup(getenv("HOME"));
-                updateenv(env, NULL, "OLDPWD", getenvvalue(env, strdup("PWD")));
-                updateenv(env, NULL, "PWD", pwd);
+                char pwd[PATH_MAX];
+                char *oldpwd = getenvvalue(env, strdup("PWD"));
+                getcwd(pwd, PATH_MAX);
+                updateenv(env, NULL, "OLDPWD", oldpwd);
+                updateenv(env, NULL, "PWD", strdup(pwd));
             }
             return ;
         }
