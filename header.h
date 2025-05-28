@@ -78,6 +78,8 @@ void	ft_putstr_fd(char *s, int fd);
 
 // ENVIREMENT
 t_env	*preenv(char *envp[]);
+char	*getenvvalue(t_env *env, char *name);
+int	updateenv(t_env *env, t_env *new,char *name, char *value);
 
 // BUILT-IN
 int	cdcmd(char *argv[]);

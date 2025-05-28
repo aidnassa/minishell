@@ -84,12 +84,20 @@ void run_exec(t_cmd *ast)
         }
 		if (!strcmp(exec->argv[0], "exit"))
         {
-            printf("exit code: [%d]\n", exitcmd(exec->argv));
-            return ;
+            int status = exitcmd(exec->argv);
+            printf("exit status: [%d]\n", status);
+            exit(status);
         }
 		if (!strcmp(exec->argv[0], "cd"))
         {
-			cdcmd(exec->argv);
+			if (cdcmd(exec->argv) == 0)
+            {
+                char *pwd = exec->argv[1];
+                if (!pwd)
+                    pwd = strdup(getenv("HOME"));
+                updateenv(env, NULL, "OLDPWD", getenvvalue(env, strdup("PWD")));
+                updateenv(env, NULL, "PWD", pwd);
+            }
             return ;
         }
         // END OF built-in
