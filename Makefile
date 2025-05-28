@@ -8,7 +8,7 @@ OBJ = $(SRC:.c=.o)
 all: $(NAME)
 
 $(NAME): $(OBJ)
-	$(CC) $(FLAGS) $(INCLUDES) -lreadline  $? -o $@
+	$(CC) $(FLAGS) $(INCLUDES) -lreadline  $(OBJ) -o $@
 
 %.o: %.c
 	$(CC) $(FLAGS) -c $< -o $@
