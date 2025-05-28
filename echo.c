@@ -12,7 +12,7 @@
 
 #include <unistd.h>
 
-int	ft_strncmp(const char *s1, const char *s2, size_t n)
+static int	ft_strncmp(const char *s1, const char *s2, size_t n)
 {
 	unsigned char	c1;
 	unsigned char	c2;
@@ -29,7 +29,7 @@ int	ft_strncmp(const char *s1, const char *s2, size_t n)
 	return (0);
 }
 
-size_t	ft_strlen(char *str)
+static size_t	ft_strlen(char *str)
 {
 	size_t	len;
 
@@ -51,15 +51,27 @@ int	isnflag(char *argv)
 		return (0);
 	return (1);
 }
+static int	argvlen(char *argv[])
+{
+	int	len;
 
-int	main(int argc, char *argv[])
+	len = 0;
+	if (!argv)
+		return (0);
+	while (argv[len])
+		len++;
+	return (len);
+}
+
+int	echocmd(char *argv[])
 {
 	int n;
+	int	argc;
 	int	nflag;
 
-	(void) argc;
 	n = 0;
 	nflag = 1;
+	argc = argvlen(argv);
 	while (nflag && *++argv)
 	{
 		nflag = isnflag(*argv);

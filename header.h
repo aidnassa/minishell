@@ -11,6 +11,7 @@
 #include "readline/readline.h"
 #include <readline/history.h>
 #include <sys/stat.h>
+#include <limits.h>
 #include <errno.h>
 
 #define whitespaces "\t\v\n\r "
@@ -50,6 +51,16 @@ typedef struct s_redir
 	t_cmd	*cmd;
 } t_redir;
 
+typedef	struct s_env
+{
+	char			*name;
+	char			*value;
+	struct s_env 	*next;
+} t_env;
+
+// ! GOLBAL VARIABLE IS FROBIDDEN, BUT KEEP IT FOR SIMPLICITY
+t_env	*env;
+
 t_cmd	*buildredir(t_cmd *cmd, char *s, char *e, int oflag, int fd);
 char	**freeall(char **str, int j);
 void 	run_cmd(t_cmd *ast);
@@ -63,5 +74,16 @@ t_cmd *buildheredoc(t_cmd *cmd,  char *s, char *e, int oflag);
 int str_cmp(char *s1, char *s2);
 void hundlesignal(int sig);
 char	*normilize(char *s, char *ep);
+void	ft_putstr_fd(char *s, int fd);
+
+// ENVIREMENT
+t_env	*preenv(char *envp[]);
+
+// BUILT-IN
+int	cdcmd(char *argv[]);
+int	echocmd(char *argv[]);int	exitcmd(char *argv[]);
+int	exportcmd(char *argv[], t_env *env);
+int	envcmd(t_env *env);
+int	unsetcmd(char *argv[], t_env **env);
 
 #endif 

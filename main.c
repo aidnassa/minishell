@@ -314,11 +314,14 @@ t_cmd	*parseline(char *s)
 	return (tree);
 }
 
-int	main(void)
+int	main(int argc, char *argv[], char *envp[])
 {
 	char	*s;
 	t_cmd	*ast;
 
+	(void)argc;
+	(void)argv;
+	env = preenv(envp);
 	rl_catch_signals = 0;
 	signal(SIGINT, hundlesignal);
 	signal(SIGQUIT, SIG_IGN);

@@ -6,34 +6,36 @@
 /*   By: aidnassa <aidnassa@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/08 22:51:54 by aidnassa          #+#    #+#             */
-/*   Updated: 2025/05/10 22:36:47 by aidnassa         ###   ########.fr       */
+/*   Updated: 2025/05/26 17:46:59 by aidnassa         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <stdlib.h>
-#include <unistd.h>
-#include <stdio.h>
+#include "header.h"
 
-size_t	ft_strlen(char *str)
+static int	argvlen(char *argv[])
 {
 	int	len;
 
 	len = 0;
-	while (*(str++) != '\0')
+	if (!argv)
+		return (0);
+	while (argv[len])
 		len++;
 	return (len);
 }
 
 void	error(char *path)
 {
-	write(2, "cd: ", 4);
-	write(2, path, ft_strlen(path));
-	write(2, ": No such file or directory\n", 28);
+	ft_putstr_fd("cd: ", 2);
+	ft_putstr_fd(path, 2);
+	ft_putstr_fd(": No such file or directory\n", 1);
 }
-int	main(int argc, char *argv[])
+int	cdcmd(char *argv[])
 {
 	int err;
+	int	argc;
 
+	argc = argvlen(argv);
 	if (argc == 1)
 		err = chdir(getenv("HOME"));
 	else

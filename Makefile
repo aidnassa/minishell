@@ -2,7 +2,8 @@ NAME = minishell
 CC = cc 
 FLAGS = -Wall -Werror -Wextra  -I ~/.brew/opt/ncurses/include -I ~/.brew/opt/readline/include -fsanitize=address -g
 INCLUDES = -L ~/.brew/opt/ncurses/lib -L ~/.brew/opt/readline/lib -l ncurses  -l readline
-SRC = main.c ft_split.c run_cmd.c normilize.c
+BUILTIN = echo.c environ.c exit.c cd.c
+SRC = main.c ft_split.c run_cmd.c normilize.c ft_putstr_fd.c $(BUILTIN) 
 OBJ = $(SRC:.c=.o)
 
 all: $(NAME)

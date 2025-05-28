@@ -60,7 +60,39 @@ void run_exec(t_cmd *ast)
 		return ;
     pid = fork();
     if (pid == 0)
-    { 
+    {
+        // START OF built-in
+        if (!strcmp(exec->argv[0], "echo"))
+        {
+            echocmd(exec->argv);
+            return ;
+        }
+        if (!strcmp(exec->argv[0], "export"))
+        {
+            exportcmd(exec->argv, env);
+            return ;
+        }
+		if (!strcmp(exec->argv[0], "unset"))
+        {
+            unsetcmd(exec->argv, &env);
+            return ;
+        }
+		if (!strcmp(exec->argv[0], "env"))
+        {
+            envcmd(env);
+            return ;
+        }
+		if (!strcmp(exec->argv[0], "exit"))
+        {
+            printf("exit code: [%d]\n", exitcmd(exec->argv));
+            return ;
+        }
+		if (!strcmp(exec->argv[0], "cd"))
+        {
+			cdcmd(exec->argv);
+            return ;
+        }
+        // END OF built-in
 		path = get_path(exec->argv[0]);
         execve(path, exec->argv, NULL);
         perror("execv");
