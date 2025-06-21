@@ -32,24 +32,55 @@ void run_pipe(t_cmd *ast)
         run_cmd((t_cmd *)pip->left);
         exit(0);
     }
-    pid2 = fork();
-    if (pid2 == 0)
-    {
-        dup2(pipefd[0], 0);
-        close(pipefd[1]);
-        close(pipefd[0]);
+    if (pip->right->type == PIPE)
         run_cmd((t_cmd *)pip->right);
-        exit(0);
+    else
+    { 
+        pid2 = fork();
+        if (pid2 == 0)
+        {
+            dup2(pipefd[0], 0);
+            close(pipefd[1]);
+            close(pipefd[0]);
+            run_cmd((t_cmd *)pip->right);
+            exit(0);
+        }
+        waitpid(pid2, NULL, 0);
     }
     close(pipefd[0]);
     close(pipefd[1]);
     waitpid(pid1, NULL, 0);
-    waitpid(pid2, NULL, 0);
 }
+// void run_pipe(t_cmd *ast)
+// {
+//     t_pipe   *pip;
+//     int  pipefd[2];
+//     pid_t   pid;
+
+//     pip = (t_pipe *)ast;
+//     pipe(pipefd);
+//     pid = fork();
+//     if (pid == 0)
+//     {
+//         close(pipefd[0]);
+//         dup2(pipefd[1], STDOUT_FILENO);
+//         close(pipefd[1]);
+//         run_cmd((t_cmd *)pip->left);
+//         exit(1);
+//     }
+//     else
+//     {
+//         close(pipefd[1]);
+//         dup2(pipefd[0], STDIN_FILENO);
+//         close(pipefd[0]);
+//         run_cmd((t_cmd *)pip->right);
+//         waitpid(pid, NULL, 0);
+//     }
+// }
 
 void run_exec(t_cmd *ast)
 {
-	int		pid;
+	// int		pid;
     char    *path;
     t_exec	*exec;
 
@@ -58,9 +89,6 @@ void run_exec(t_cmd *ast)
     exec = (t_exec *)ast;
 	if (!exec->argv[0])
 		return ;
-    pid = fork();
-    if (pid == 0)
-    {
         // START OF built-in
         if (!strcmp(exec->argv[0], "echo"))
         {
@@ -104,10 +132,7 @@ void run_exec(t_cmd *ast)
 		path = get_path(exec->argv[0]);
         execve(path, exec->argv, NULL);
         perror("execv");
-        exit(1);
-    }
-    else
-        waitpid(pid, 0, 0);
+
 }
 
 char    *get_path(char *str)
@@ -169,32 +194,22 @@ void run_red(t_cmd *ast)
     red = (t_redir *)ast;
     if (red->f == NULL)
     {
-        
-        old_fd = dup(0);
-        dup2(red->fd, 0);
-        close(red->fd);
-        run_cmd(red->cmd);
-        dup2(old_fd, 0);
-        close(old_fd);
+        fd  = red->fd;
+        red->fd = 0;
     }
     else
-    { old_fd = dup(red->fd);
         fd = open(red->f, red->oflag, 0644);
-        if (fd == -1)
-        {
-            perror("open");
-            return;
-        }
-        if (dup2(fd, red->fd) == -1)
-        {
-            perror("dup2");
-            close(fd);
-            return;
-        }
+    old_fd = dup(red->fd);
+    if (fd == -1)
+        return(perror("open"));
+    if (dup2(fd, red->fd) == -1)
+    {
         close(fd);
-        run_cmd(red->cmd);
-        dup2(old_fd, red->fd);
+        return( perror("dup2"));
     }
+    close(fd);
+    run_cmd(red->cmd);
+    dup2(old_fd, red->fd);
 }
 
 

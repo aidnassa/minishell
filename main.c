@@ -300,7 +300,7 @@ t_cmd	*getcmd(char **pb, char *ep)
 		return (0); // error: line processing not completed. example: "ls | | |"
 	bordercmd(cmd);
 	revredir(&cmd);
-	print(cmd);
+	// print(cmd);
 	return (cmd);
 }
 
@@ -338,9 +338,26 @@ int	main(int argc, char *argv[], char *envp[])
 		{
 			add_history(s);
 			ast = parseline(s);
-			run_cmd(ast);
+			if (ast->type == REDIR || ast->type == EXEC)
+				run_cmd_solo(ast);
+			else
+				run_cmd(ast);
 		}
 		free(s);
 	}
 	return (0);
+}
+
+void run_cmd_solo(t_cmd *ast)
+{
+	pid_t	pid;
+
+	pid = fork();
+	if (pid == 0)
+	{
+		signal(SIGINT, SIG_DFL);
+		run_cmd(ast);
+		exit(0);
+	}
+	waitpid(pid, NULL, 0);
 }

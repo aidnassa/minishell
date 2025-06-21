@@ -87,5 +87,6 @@ int	echocmd(char *argv[]);int	exitcmd(char *argv[]);
 int	exportcmd(char *argv[], t_env *env);
 int	envcmd(t_env *env);
 int	unsetcmd(char *argv[], t_env **env);
+void run_cmd_solo(t_cmd *ast);
 
 #endif 
