@@ -19,6 +19,7 @@ void	run_pipe(t_cmd *ast)
 {
 	t_pipe	*pip;
 	int		pipefd[2];
+	int		status;
 	pid_t	pid1;
 	pid_t	pid2;
 
@@ -46,92 +47,59 @@ void	run_pipe(t_cmd *ast)
 			run_cmd((t_cmd *)pip->right);
 			exit(0);
 		}
-		waitpid(pid2, NULL, 0);
+		waitpid(pid2, &status, 0);
+		updateenv(env, NULL, "?", ft_itoa(status % 255));
 	}
 	close(pipefd[0]);
 	close(pipefd[1]);
-	waitpid(pid1, NULL, 0);
+	waitpid(pid1, &status, 0);
+	updateenv(env, NULL, "?", ft_itoa(status % 255));
 }
-// void run_pipe(t_cmd *ast)
-// {
-//     t_pipe   *pip;
-//     int  pipefd[2];
-//     pid_t   pid;
 
-//     pip = (t_pipe *)ast;
-//     pipe(pipefd);
-//     pid = fork();
-//     if (pid == 0)
-//     {
-//         close(pipefd[0]);
-//         dup2(pipefd[1], STDOUT_FILENO);
-//         close(pipefd[1]);
-//         run_cmd((t_cmd *)pip->left);
-//         exit(1);
-//     }
-//     else
-//     {
-//         close(pipefd[1]);
-//         dup2(pipefd[0], STDIN_FILENO);
-//         close(pipefd[0]);
-//         run_cmd((t_cmd *)pip->right);
-//         waitpid(pid, NULL, 0);
-//     }
-// }
-
-void	run_exec(t_cmd *ast)
+void	run_built_in(t_cmd *ast, int child)
 {
-	char	*path;
-	t_exec	*exec;
 	int		status;
-			char pwd[PATH_MAX];
+	char	pwd[PATH_MAX];
 	char	*oldpwd;
+	t_exec	*exec;
 
-	// int		pid;
-	if (!ast)
-		return ;
 	exec = (t_exec *)ast;
-	if (!exec->argv[0])
-		return ;
-	// START OF built-in
+	status = -1;
 	if (!strcmp(exec->argv[0], "echo"))
-	{
-		echocmd(exec->argv);
-		return ;
-	}
-	if (!strcmp(exec->argv[0], "export"))
-	{
-		exportcmd(exec->argv, env);
-		return ;
-	}
-	if (!strcmp(exec->argv[0], "unset"))
-	{
-		unsetcmd(exec->argv, &env);
-		return ;
-	}
-	if (!strcmp(exec->argv[0], "env"))
-	{
-		envcmd(env);
-		return ;
-	}
-	if (!strcmp(exec->argv[0], "exit"))
-	{
+		status = echocmd(exec->argv);
+	else if (!strcmp(exec->argv[0], "export"))
+		status = exportcmd(exec->argv, env);
+	else if (!strcmp(exec->argv[0], "unset"))
+		status = unsetcmd(exec->argv, &env);
+	else if (!strcmp(exec->argv[0], "env"))
+		status = envcmd(env);
+	else if (!strcmp(exec->argv[0], "exit"))
 		status = exitcmd(exec->argv);
-		printf("exit status: [%d]\n", status);
-		exit(status);
-	}
-	if (!strcmp(exec->argv[0], "cd"))
+	else if (!strcmp(exec->argv[0], "cd"))
 	{
-		if (cdcmd(exec->argv) == 0)
+		status = cdcmd(exec->argv);
+		if (status == 0)
 		{
 			oldpwd = getenvvalue(env, strdup("PWD"));
 			getcwd(pwd, PATH_MAX);
 			updateenv(env, NULL, "OLDPWD", oldpwd);
 			updateenv(env, NULL, "PWD", strdup(pwd));
 		}
-		return ;
 	}
-	// END OF built-in
+	if (child && status != -1)
+			exit(status);
+}
+void	run_exec(t_cmd *ast)
+{
+	char	*path;
+	t_exec	*exec;
+
+	if (!ast)
+		return ;
+	exec = (t_exec *)ast;
+	if (!exec->argv[0])
+		return ;
+	run_built_in(ast, 1); // of-course this is running in child
 	path = get_path(exec->argv[0]);
 	execve(path, exec->argv, NULL);
 	perror("execv");

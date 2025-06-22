@@ -346,7 +346,7 @@ int	main(int argc, char *argv[], char *envp[])
 			add_history(s);
 			ss = expendenv(env, s);
 			ast = parseline(ss);
-			if (ast->type == REDIR || ast->type == EXEC)
+			if (ast->type != PIPE)
 				run_cmd_solo(ast);
 			else
 				run_cmd(ast);
@@ -359,6 +359,7 @@ int	main(int argc, char *argv[], char *envp[])
 
 void	run_cmd_solo(t_cmd *ast)
 {
+	int		status;
 	pid_t	pid;
 
 	pid = fork();
@@ -368,5 +369,6 @@ void	run_cmd_solo(t_cmd *ast)
 		run_cmd(ast);
 		exit(0);
 	}
-	waitpid(pid, NULL, 0);
+	waitpid(pid, &status, 0);
+	updateenv(env, NULL, "?", ft_itoa(status % 255));
 }

@@ -196,15 +196,14 @@ int	tokendol(char **name, char **p, char **pe)
 	char	c;
 
 	f = 0;
-	if (strlen(*name) > 1 && *name[0] == '$') // && *name[1] != '=')
+	if (strlen(*name) > 1 && *name[0] == '$')
 	{
 		f = 1;
 		*p = ++(*name);
 	}
 	else
 		*p = (*name)++;
-	while (*name[0] && *name[0] != ' ' && *name[0] != '$' && *name[0] != '=') //
-		&& *name[0] != '?')
+	while (*name[0] && *name[0] != ' ' && *name[0] != '$' && *name[0] != '=')
 	{
 		c = *name[0];
 		(*name)++;

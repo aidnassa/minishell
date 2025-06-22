@@ -2,16 +2,16 @@
 
 # define HEADER_H
 
-# include "readline/readline.h"
 # include <errno.h>
 # include <fcntl.h>
 # include <limits.h>
-# include <readline/history.h>
 # include <stdio.h>
 # include <stdlib.h>
 # include <string.h>
 # include <sys/stat.h>
 # include <unistd.h>
+# include <readline/history.h>
+# include "readline/readline.h"
 
 # define whitespaces "\t\v\n\r "
 
@@ -89,6 +89,9 @@ int					exitcmd(char *argv[]);
 int					exportcmd(char *argv[], t_env *env);
 int					envcmd(t_env *env);
 int					unsetcmd(char *argv[], t_env **env);
+void				run_built_in(t_cmd *ast, int child);
 void				run_cmd_solo(t_cmd *ast);
 
+// UTILS
+char	*ft_itoa(int nn);
 #endif
