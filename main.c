@@ -361,7 +361,7 @@ void	run_cmd_solo(t_cmd *ast)
 {
 	int		status;
 	pid_t	pid;
-
+	run_built_in(ast, 0);
 	pid = fork();
 	if (pid == 0)
 	{
