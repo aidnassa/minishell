@@ -51,7 +51,7 @@ static char	*ft_strjoin(char *s1, char *s2)
 t_env	*newenv(char *name, char *value)
 {
 	t_env	*env;
-	
+
 	env = malloc(sizeof(t_env));
 	env->name = name;
 	env->value = value;
@@ -89,7 +89,7 @@ int	argvlen(char *argv[])
 	return (len);
 }
 
-//v2
+// v2
 int	tokenenv(char *envp, char **name, char **end, char **value)
 {
 	*name = envp;
@@ -143,7 +143,7 @@ t_env	*preenv(char *envp[])
 	return (env);
 }
 
-int	updateenv(t_env *env, t_env *new,char *name, char *value)
+int	updateenv(t_env *env, t_env *new, char *name, char *value)
 {
 	t_env	*tmp;
 
@@ -178,9 +178,9 @@ int	validname(char *name)
 {
 	if (*name == '\0' || (*name > '0' && *name <= '9'))
 		return (0);
-	while (*name && ((*name >= 'a' && *name <= 'z') ||
-			   	(*name >= 'A' && *name <= 'Z') ||
-			   	(*name >= '0' && *name <= '9') || *name == '_'))
+	while (*name && ((*name >= 'a' && *name <= 'z') || (*name >= 'A'
+				&& *name <= 'Z') || (*name >= '0' && *name <= '9')
+			|| *name == '_'))
 	{
 		name++;
 		if (*name == '\0')
@@ -189,28 +189,29 @@ int	validname(char *name)
 	return (0);
 }
 
-//v2
+// v2
 int	tokendol(char **name, char **p, char **pe)
 {
 	int		f;
 	char	c;
 
 	f = 0;
-	if (strlen(*name) > 1 && *name[0] == '$')// && *name[1] != '=')
+	if (strlen(*name) > 1 && *name[0] == '$') // && *name[1] != '=')
 	{
 		f = 1;
 		*p = ++(*name);
 	}
 	else
 		*p = (*name)++;
-	while (*name[0] && *name[0] != ' ' && *name[0] != '$' && *name[0] != '=')// && *name[0] != '?')
+	while (*name[0] && *name[0] != ' ' && *name[0] != '$' && *name[0] != '=') //
+		&& *name[0] != '?')
 	{
 		c = *name[0];
 		(*name)++;
 		if (c == '?')
-			break;
+			break ;
 	}
-	*pe = *name;	
+	*pe = *name;
 	return (f);
 }
 
@@ -234,14 +235,16 @@ char	*expendenv(t_env *env, char *argv)
 	char	*pe;
 	char	*tmp;
 	char	*ret;
+	int		f;
+	char	*tmp2;
+		char *value;
 
 	tmp = argv;
 	ret = ft_strdup("", "");
 	while (*tmp)
 	{
-		int f = tokendol(&tmp, &p, &pe);
-		char *tmp2 = ft_strdup(p, pe);
-		char *value;
+		f = tokendol(&tmp, &p, &pe);
+		tmp2 = ft_strdup(p, pe);
 		if (f)
 			value = getenvvalue(env, tmp2);
 		else
@@ -280,9 +283,12 @@ void	addenv(t_env *env, t_env **tmp, char *name, char *value)
 
 int	_setenv(char *argv[])
 {
-	int	i;
-	int	err;
+	int		i;
+	int		err;
 	t_env	*tmp;
+		char *name;
+		char *end;
+		char *value;
 
 	i = 0;
 	err = 0;
@@ -292,9 +298,6 @@ int	_setenv(char *argv[])
 	i = 0;
 	while (argv[++i])
 	{
-		char	*name;
-		char	*end;
-		char	*value;
 		tokenenv(argv[i], &name, &end, &value);
 		name = ft_strdup(name, end);
 		if (!validname(name))
@@ -305,7 +308,7 @@ int	_setenv(char *argv[])
 			ft_putstr_fd(value, 2);
 			ft_putstr_fd("': not a valid identifier\n", 2);
 			free(name);
-			continue;
+			continue ;
 		}
 		value = strdup(value);
 		addenv(env, &tmp, name, value);
@@ -314,7 +317,7 @@ int	_setenv(char *argv[])
 	return (err);
 }
 
-//you need to also free the name and value of the node
+// you need to also free the name and value of the node
 void	delenv(char *name, t_env **env)
 {
 	t_env	*tmp;
@@ -345,7 +348,7 @@ void	delenv(char *name, t_env **env)
 
 int	_unsetenv(char *argv[], t_env **env)
 {
-	int i;
+	int	i;
 	int	err;
 
 	i = 0;
@@ -361,7 +364,7 @@ int	_unsetenv(char *argv[], t_env **env)
 			ft_putstr_fd("unset: `", 2);
 			ft_putstr_fd(argv[i], 2);
 			ft_putstr_fd("' not a valid identifier\n", 2);
-			continue;
+			continue ;
 		}
 		delenv(argv[i], env);
 	}

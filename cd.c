@@ -32,7 +32,7 @@ void	error(char *path)
 }
 int	cdcmd(char *argv[])
 {
-	int err;
+	int	err;
 	int	argc;
 
 	argc = argvlen(argv);
@@ -43,7 +43,7 @@ int	cdcmd(char *argv[])
 	if (err)
 	{
 		error(argv[1]);
-		return (1);	
+		return (1);
 	}
 	return (0);
 }

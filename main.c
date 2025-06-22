@@ -266,26 +266,32 @@ void	bordercmd(t_cmd *cmd)
 void	revredir(t_cmd **cmd)
 {
 	t_pipe	*pipecmd;
+	t_cmd	*head;
+	t_cmd	*next;
+	t_cmd	*prev;
+	t_redir	*tmp;
+	t_redir	*aa;
+
 	if ((*cmd)->type == PIPE)
 	{
-		pipecmd = (t_pipe *) *cmd;
+		pipecmd = (t_pipe *)*cmd;
 		revredir(&pipecmd->left);
 		revredir(&pipecmd->right);
 	}
 	else if ((*cmd)->type == REDIR)
 	{
-		t_cmd *head = *cmd;
-		t_cmd *next = head;
-		t_cmd *prev = NULL;
+		head = *cmd;
+		next = head;
+		prev = NULL;
 		while (head->type != EXEC)
 		{
-			t_redir *tmp = (t_redir *) head;
+			tmp = (t_redir *)head;
 			next = tmp->cmd;
 			tmp->cmd = prev;
 			prev = head;
 			head = next;
 		}
-		t_redir *aa = (t_redir *) *cmd;
+		aa = (t_redir *)*cmd;
 		aa->cmd = head;
 		*cmd = prev;
 	}
@@ -318,6 +324,7 @@ int	main(int argc, char *argv[], char *envp[])
 {
 	char	*s;
 	t_cmd	*ast;
+	char	*ss;
 
 	(void)argc;
 	(void)argv;
@@ -337,7 +344,7 @@ int	main(int argc, char *argv[], char *envp[])
 		else if (s[0] != 0)
 		{
 			add_history(s);
-			char *ss = expendenv(env, s);
+			ss = expendenv(env, s);
 			ast = parseline(ss);
 			if (ast->type == REDIR || ast->type == EXEC)
 				run_cmd_solo(ast);
@@ -350,7 +357,7 @@ int	main(int argc, char *argv[], char *envp[])
 	return (0);
 }
 
-void run_cmd_solo(t_cmd *ast)
+void	run_cmd_solo(t_cmd *ast)
 {
 	pid_t	pid;
 

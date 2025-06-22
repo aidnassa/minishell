@@ -12,10 +12,10 @@
 
 #include "header.h"
 
-int main(void)
+int	main(void)
 {
-	int i;
-	char path[PATH_MAX];
+	int		i;
+	char	path[PATH_MAX];
 
 	i = 0;
 	getcwd(path, PATH_MAX);

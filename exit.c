@@ -32,7 +32,7 @@ long	getstatus(char *argv, int *err)
 	status = 0;
 	signe = 1;
 	while (*argv && strchr(whitespaces, *argv))
-			argv++;
+		argv++;
 	if (*argv == '-' || *argv == '+')
 	{
 		if (*argv == '-')
@@ -55,7 +55,7 @@ long	getstatus(char *argv, int *err)
 		argv++;
 	}
 	while (*argv && strchr(whitespaces, *argv))
-			argv++;
+		argv++;
 	if (*argv != '\0')
 	{
 		*err = 1;

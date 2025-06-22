@@ -14,8 +14,8 @@
 
 static int	count_word(char *s, char c)
 {
-	int		i;
-	int		cont;
+	int	i;
+	int	cont;
 
 	i = 0;
 	cont = 0;
@@ -51,8 +51,8 @@ char	*creat_s(char **s, char c)
 	int		i;
 	char	*start;
 	char	ch;
-	int flg;
-	int	j;
+	int		flg;
+	int		j;
 
 	start = *s;
 	i = 0;
@@ -67,12 +67,11 @@ char	*creat_s(char **s, char c)
 	while (start[i] && start[i] != c)
 	{
 		if (start[i] == ch && flg == 1)
-		{	
-			
+		{
 			flg = 0;
 			i++;
 		}
-		if ((start[i] == '\'' || start[i] == '\"' ) && flg == 0)
+		if ((start[i] == '\'' || start[i] == '\"') && flg == 0)
 		{
 			ch = start[i++];
 			flg = 1;
@@ -88,7 +87,6 @@ char	*creat_s(char **s, char c)
 	*s = *s + i;
 	return (str);
 }
-
 
 char	**alloc_s(char *s, char c, int cnt)
 {

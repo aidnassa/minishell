@@ -19,8 +19,8 @@ static int	ft_strncmp(const char *s1, const char *s2, size_t n)
 
 	while (n-- > 0)
 	{
-		c1 = (unsigned char) *s1++;
-		c2 = (unsigned char) *s2++;
+		c1 = (unsigned char)*s1++;
+		c2 = (unsigned char)*s2++;
 		if (c1 != c2)
 			return (c1 - c2);
 		if (!c1 || !c2)
@@ -41,7 +41,6 @@ static size_t	ft_strlen(char *str)
 
 int	isnflag(char *argv)
 {
-
 	if (ft_strncmp(argv, "-n", 2))
 		return (0);
 	argv += 2;
@@ -65,7 +64,7 @@ static int	argvlen(char *argv[])
 
 int	echocmd(char *argv[])
 {
-	int n;
+	int	n;
 	int	argc;
 	int	nflag;
 
