@@ -56,7 +56,7 @@ void	run_pipe(t_cmd *ast)
 	updateenv(env, NULL, "?", ft_itoa(status % 255));
 }
 
-void	run_built_in(t_cmd *ast, int child)
+int	run_built_in(t_cmd *ast, int child)
 {
 	int		status;
 	char	pwd[PATH_MAX];
@@ -88,6 +88,7 @@ void	run_built_in(t_cmd *ast, int child)
 	}
 	if (child && status != -1)
 			exit(status);
+	return (status);
 }
 void	run_exec(t_cmd *ast)
 {

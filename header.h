@@ -89,7 +89,7 @@ int					exitcmd(char *argv[]);
 int					exportcmd(char *argv[], t_env *env);
 int					envcmd(t_env *env);
 int					unsetcmd(char *argv[], t_env **env);
-void				run_built_in(t_cmd *ast, int child);
+int				run_built_in(t_cmd *ast, int child);
 void				run_cmd_solo(t_cmd *ast);
 
 // UTILS
