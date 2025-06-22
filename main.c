@@ -337,11 +337,13 @@ int	main(int argc, char *argv[], char *envp[])
 		else if (s[0] != 0)
 		{
 			add_history(s);
-			ast = parseline(s);
+			char *ss = expendenv(env, s);
+			ast = parseline(ss);
 			if (ast->type == REDIR || ast->type == EXEC)
 				run_cmd_solo(ast);
 			else
 				run_cmd(ast);
+			free(ss);
 		}
 		free(s);
 	}

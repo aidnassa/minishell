@@ -44,7 +44,7 @@ char *normilize(char *p, char *pe)
 	if 	(len == -1)
 	{
 		printf("quotes not balanced\n");
-		return (0);;
+		return (0);
 	}
 	s = malloc((len + 1) * sizeof(char ));
 	s[len] = 0;

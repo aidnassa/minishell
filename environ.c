@@ -6,7 +6,7 @@
 /*   By: aidnassa <aidnassa@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/11 13:27:10 by aidnassa          #+#    #+#             */
-/*   Updated: 2025/05/26 18:11:32 by aidnassa         ###   ########.fr       */
+/*   Updated: 2025/06/22 10:58:31 by aidnassa         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -61,6 +61,7 @@ t_env	*newenv(char *name, char *value)
 
 void	listenv(t_env *env)
 {
+	env = env->next;
 	while (env)
 	{
 		ft_putstr_fd("declare -x ", 1);
@@ -129,6 +130,7 @@ t_env	*preenv(char *envp[])
 	i = 0;
 	if (!envp)
 		return (0);
+	appendenv(&env, newenv(strdup("?"), strdup("0")));
 	while (envp[i])
 	{
 		tokenenv(envp[i], &name, &end, &value);
@@ -190,7 +192,8 @@ int	validname(char *name)
 //v2
 int	tokendol(char **name, char **p, char **pe)
 {
-	int	f;
+	int		f;
+	char	c;
 
 	f = 0;
 	if (strlen(*name) > 1 && *name[0] == '$')// && *name[1] != '=')
@@ -200,8 +203,13 @@ int	tokendol(char **name, char **p, char **pe)
 	}
 	else
 		*p = (*name)++;
-	while (*name[0] && *name[0] != ' ' && *name[0] != '$' && *name[0] != '=' && *name[0] != '?')
-	   (*name)++;
+	while (*name[0] && *name[0] != ' ' && *name[0] != '$' && *name[0] != '=')// && *name[0] != '?')
+	{
+		c = *name[0];
+		(*name)++;
+		if (c == '?')
+			break;
+	}
 	*pe = *name;	
 	return (f);
 }
@@ -384,6 +392,7 @@ int	unsetcmd(char *argv[], t_env **env)
 
 int	envcmd(t_env *env)
 {
+	env = env->next;
 	while (env)
 	{
 		if (env->name && env->value)
