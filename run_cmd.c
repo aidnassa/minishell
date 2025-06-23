@@ -47,8 +47,11 @@ void	run_pipe(t_cmd *ast)
 			run_cmd((t_cmd *)pip->right);
 			exit(0);
 		}
-		waitpid(pid2, &status, 0);
-		updateenv(env, NULL, "?", ft_itoa(status % 255));
+		else
+		{
+			waitpid(pid2, &status, 0);
+			updateenv(env, NULL, "?", ft_itoa(status % 255));
+		}
 	}
 	close(pipefd[0]);
 	close(pipefd[1]);
@@ -100,6 +103,7 @@ void	run_exec(t_cmd *ast)
 	exec = (t_exec *)ast;
 	if (!exec->argv[0])
 		return ;
+	printf("run cmd: [%s]\n", exec->argv[0]);
 	run_built_in(ast, 1); // of-course this is running in child
 	path = get_path(exec->argv[0]);
 	execve(path, exec->argv, NULL);

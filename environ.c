@@ -130,7 +130,7 @@ t_env	*preenv(char *envp[])
 	i = 0;
 	if (!envp)
 		return (0);
-	appendenv(&env, newenv(strdup("?"), strdup("0")));
+	appendenv(&env, newenv(strdup("?"), strdup("-1")));
 	while (envp[i])
 	{
 		tokenenv(envp[i], &name, &end, &value);
