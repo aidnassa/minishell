@@ -32,7 +32,6 @@ void	run_pipe(t_cmd *ast)
 		close(pipefd[0]);
 		close(pipefd[1]);
 		run_cmd((t_cmd *)pip->left);
-		exit(0);
 	}
 	if (pip->right->type == PIPE)
 		{
@@ -51,7 +50,6 @@ void	run_pipe(t_cmd *ast)
 			close(pipefd[1]);
 			close(pipefd[0]);
 			run_cmd((t_cmd *)pip->right);
-			exit(0);
 		}
 		close(pipefd[0]);
 		close(pipefd[1]);
@@ -88,6 +86,22 @@ int	run_built_in(t_cmd *ast, int child)
 	}
 	return (status);
 }
+
+void	error_cmd(char *path)
+{
+	// if whe type "./tmp" even if the file/dir exits/not-exist => No such file or directory
+	//if it's a directoty "/tmp" => is a directory
+	//if not executeble => permision denied
+	//if commend not found => commend not found
+	struct stat	buf;
+
+	if (stat(path, &buf) == -1)
+	{
+		printf("[%s] stat return -1\n", path);
+		return ;
+	}
+}
+
 void	run_exec(t_cmd *ast)
 {
 	char	*path;
@@ -101,7 +115,7 @@ void	run_exec(t_cmd *ast)
 	run_built_in(ast, 1); // of-course this is running in child
 	path = get_path(exec->argv[0]);
 	execve(path, exec->argv, NULL);
-	perror("execv");
+	error_cmd(path);
 }
 
 char	*get_path(char *str)

@@ -368,7 +368,6 @@ void	run_cmd_solo(t_cmd *ast)
 	{
 		signal(SIGINT, SIG_DFL);
 		run_cmd(ast);
-		exit(0);
 	}
 	waitpid(pid, &status, 0);
 	updateenv(env, NULL, "?", ft_itoa(status % 255));
