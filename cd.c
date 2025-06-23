@@ -28,7 +28,7 @@ void	error(char *path)
 {
 	ft_putstr_fd("cd: ", 2);
 	ft_putstr_fd(path, 2);
-	ft_putstr_fd(": No such file or directory\n", 1);
+	ft_putstr_fd(": No such file or directory\n", 2);
 }
 int	cdcmd(char *argv[])
 {
