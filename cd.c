@@ -6,7 +6,7 @@
 /*   By: aidnassa <aidnassa@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/08 22:51:54 by aidnassa          #+#    #+#             */
-/*   Updated: 2025/05/26 17:46:59 by aidnassa         ###   ########.fr       */
+/*   Updated: 2025/06/23 16:51:25 by aidnassa         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,8 +32,10 @@ void	error(char *path)
 }
 int	cdcmd(char *argv[])
 {
-	int	err;
-	int	argc;
+	int		err;
+	int		argc;
+	char	*oldpwd;
+	char	pwd[PATH_MAX];
 
 	argc = argvlen(argv);
 	if (argc == 1)
@@ -45,5 +47,9 @@ int	cdcmd(char *argv[])
 		error(argv[1]);
 		return (1);
 	}
+	oldpwd = getenvvalue(env, strdup("PWD"));
+	getcwd(pwd, PATH_MAX);
+	updateenv(env, NULL, "OLDPWD", oldpwd);
+	updateenv(env, NULL, "PWD", strdup(pwd));
 	return (0);
 }
