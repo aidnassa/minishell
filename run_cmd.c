@@ -93,13 +93,8 @@ void	error_cmd(char *path)
 	//if it's a directoty "/tmp" => is a directory
 	//if not executeble => permision denied
 	//if commend not found => commend not found
-	struct stat	buf;
-
-	if (stat(path, &buf) == -1)
-	{
-		printf("[%s] stat return -1\n", path);
-		return ;
-	}
+	(void) path;
+	exit(1);
 }
 
 void	run_exec(t_cmd *ast)
@@ -113,7 +108,10 @@ void	run_exec(t_cmd *ast)
 	if (!exec->argv[0])
 		return ;
 	run_built_in(ast, 1); // of-course this is running in child
-	path = get_path(exec->argv[0]);
+	if (strchr(exec->argv[0], '/'))
+		path = exec->argv[0];
+	else
+		path = get_path(exec->argv[0]);
 	execve(path, exec->argv, NULL);
 	error_cmd(path);
 }
@@ -128,7 +126,7 @@ char	*get_path(char *str)
 	struct stat	fileStat;
 
 	i = 0;
-	path = getenv("PATH");
+	path = getenvvalue(env, strdup("PATH"));
 	paths = ft_split(path, ':');
 	while (paths[i])
 	{
