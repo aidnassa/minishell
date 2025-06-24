@@ -93,7 +93,21 @@ void	error_cmd(char *path)
 	//if it's a directoty "/tmp" => is a directory
 	//if not executeble => permision denied
 	//if commend not found => commend not found
-	(void) path;
+	int s;
+	struct stat buf;
+
+	s = stat(path, &buf);
+	if (s == -1)
+		printf("%s: No such file or directory\n", path);
+	else
+	{
+		if (buf.st_mode & S_IFDIR)
+			printf("%s: is a directory\n", path);
+		else if ((buf.st_mode & S_IFMT) && (buf.st_mode & S_IXUSR) == 0 && strchr(path, '/'))
+			printf("%s: Permission denied\n", path);
+		else
+			printf("%s: command not found\n", path);
+	}
 	exit(1);
 }
 
@@ -108,8 +122,8 @@ void	run_exec(t_cmd *ast)
 	if (!exec->argv[0])
 		return ;
 	run_built_in(ast, 1); // of-course this is running in child
-	if (strchr(exec->argv[0], '/'))
-		path = exec->argv[0];
+	if (strchr(exec->argv[0], '/') || exec->argv[0][0] == '.')
+		path = strdup(exec->argv[0]);
 	else
 		path = get_path(exec->argv[0]);
 	execve(path, exec->argv, NULL);
