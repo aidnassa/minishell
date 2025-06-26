@@ -28,35 +28,32 @@ void	run_pipe(t_cmd *ast)
 	pid1 = fork();
 	if (pid1 == 0)
 	{
+		signal(SIGINT, SIG_DFL);
 		dup2(pipefd[1], 1);
 		close(pipefd[0]);
 		close(pipefd[1]);
 		run_cmd((t_cmd *)pip->left);
 	}
-	if (pip->right->type == PIPE)
-		{
-			run_cmd((t_cmd *)pip->right);
-			close(pipefd[0]);
-			close(pipefd[1]);
-			waitpid(pid1, &status, 0);
-			updateenv(env, NULL, "?", ft_itoa(status % 255));
-		}
-	else
+    pid2 = fork();
+    if (pid2 == 0)
+    {
+		signal(SIGINT, SIG_DFL);
+        dup2(pipefd[0], 0);
+        close(pipefd[1]);
+        close(pipefd[0]);
+        run_cmd((t_cmd *)pip->right);
+		exit(0);
+    }
+    close(pipefd[0]);
+    close(pipefd[1]);
+    waitpid(pid1, &status, 0);
+    waitpid(pid2, &status, 0);
+    updateenv(env, NULL, "?", ft_itoa(status % 255));
+	if(WIFEXITED(status))
 	{
-		pid2 = fork();
-		if (pid2 == 0)
-		{
-			dup2(pipefd[0], 0);
-			close(pipefd[1]);
-			close(pipefd[0]);
-			run_cmd((t_cmd *)pip->right);
-		}
-		close(pipefd[0]);
-		close(pipefd[1]);
-		waitpid(pid1, &status, 0);
-		waitpid(pid2, &status, 0);
-		updateenv(env, NULL, "?", ft_itoa(status % 255));
+		WEXITSTATU()
 	}
+
 }
 
 int	run_built_in(t_cmd *ast, int child)
