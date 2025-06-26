@@ -51,7 +51,7 @@ void	run_pipe(t_cmd *ast)
     updateenv(env, NULL, "?", ft_itoa(status % 255));
 	if(WIFEXITED(status))
 	{
-		WEXITSTATU()
+		WEXITSTATUS(status);
 	}
 
 }
@@ -84,28 +84,70 @@ int	run_built_in(t_cmd *ast, int child)
 	return (status);
 }
 
+void	walkme(char *path, char **ep, char *end)
+{
+	int		i;
+	char	*p;
+
+	i = 0;
+	p = *ep;
+	if (path != p && p != end && p[i] == 0)
+		p[i++] = '/';
+	while (p[i] && p[i] != '/')
+		i++;
+	if (p[i] == '/')
+	{
+		while (p[i] == '/' && p[i + 1] == '/')
+			i++;
+		p[i] = 0;
+	}
+	*ep = p + i;
+}
+char	*checkpath(char *path, char *p, char *ep)
+{
+	struct stat	st;
+
+	printf("checkpath: [%s]\n", path);
+	if (stat(path, &st) == -1)
+		return (ERRNOENT);
+	else if (st.st_mode & S_IFDIR && p >= ep)
+		return (ERRISDIR);
+	else if (st.st_mode & S_IFMT && (st.st_mode & S_IXUSR) == 0 && p >= ep)
+		return (ERRPERM);
+	else if (st.st_mode & S_IFMT && (st.st_mode & S_IFDIR) == 0 && p < ep)
+		return (ERRNODIR);
+	return (ERRCMD);
+}
+
 void	error_cmd(char *path)
 {
-	// if whe type "./tmp" even if the file/dir exits/not-exist => No such file or directory
-	//if it's a directoty "/tmp" => is a directory
-	//if not executeble => permision denied
-	//if commend not found => commend not found
-	int s;
-	struct stat buf;
+	int			n;
+	char		*p;
+	char		*ep;
+	char		*out;
 
-	s = stat(path, &buf);
-	if (s == -1)
-		printf("%s: No such file or directory\n", path);
-	else
+	n = 1;
+	if (!strchr(path, '/'))
 	{
-		if (buf.st_mode & S_IFDIR)
-			printf("%s: is a directory\n", path);
-		else if ((buf.st_mode & S_IFMT) && (buf.st_mode & S_IXUSR) == 0 && strchr(path, '/'))
-			printf("%s: Permission denied\n", path);
-		else
-			printf("%s: command not found\n", path);
+		n = 0;
+		out = ERRCMD;
 	}
-	exit(1);
+	p = path;
+	ep = path + strlen(path);
+	while (*p == '/')
+		p++;
+	while (n)
+	{
+		walkme(path, &p, ep);
+		out = checkpath(path, p, ep);
+		if (out != ERRCMD|| p >= ep)
+			break;
+	}
+	ft_putstr_fd(path, 2);
+	ft_putstr_fd(out, 2);
+	if (out == ERRCMD || out == ERRNOENT)
+		exit(127);
+	exit(126);
 }
 
 void	run_exec(t_cmd *ast)

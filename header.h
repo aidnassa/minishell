@@ -15,6 +15,12 @@
 
 # define whitespaces "\t\v\n\r "
 
+# define ERRNOENT ": No such file or directory\n"
+# define ERRNODIR ": Not a directory\n"
+# define ERRISDIR ": is a directory\n"
+# define ERRPERM ": Permission denied\n"
+# define ERRCMD ": command not found\n"
+
 typedef enum e_type
 {
 	EXEC = 100,
