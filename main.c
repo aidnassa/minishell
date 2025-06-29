@@ -23,6 +23,18 @@ size_t	ft_strlen(char *s)
 		len++;
 	return (len);
 }
+static char    *ft_strdup(char *p, char *pe)
+{
+       size_t  n;
+       char    *s;
+
+       n = (pe - p) + 1;
+       s = malloc(n);
+       if (!s)
+               return (NULL);
+       strlcpy(s, p, n);
+       return (s);
+}
 
 int	gettoken(char **ps, char *pe, char **start, char **end)
 {
@@ -172,7 +184,18 @@ t_cmd	*parseexec(char **pb, char *ep)
 			printf("parseexec: syntax error");
 			return (0);
 		}
-		cmd->argv[idx++] = normilize(s, e);
+		char *s1 = ft_strdup(s, e);
+		char *s2 = expendenv(env, s1);
+		if (idx != 0 && strcmp(cmd->argv[idx - 1], "export") != 0 && strcmp(s1, s2) != 0)
+		{
+			s2 = normilize(s2, s2 + strlen(s2));
+			char **s = ft_split(s2, ' ');
+			int i = -1;
+			while (s[++i])
+				cmd->argv[idx++] = s[i];
+		}
+		else
+			cmd->argv[idx++] = normilize(s2, s2 + strlen(s2));
 		rcmd = parseredir(rcmd, pb, ep);
 	}
 	cmd->argv[idx] = 0;
@@ -324,7 +347,6 @@ int	main(int argc, char *argv[], char *envp[])
 {
 	char	*s;
 	t_cmd	*ast;
-	char	*ss;
 
 	(void)argc;
 	(void)argv;
@@ -344,13 +366,11 @@ int	main(int argc, char *argv[], char *envp[])
 		else if (s[0] != 0)
 		{
 			add_history(s);
-			ss = expendenv(env, s);
-			ast = parseline(ss);
+			ast = parseline(s);
 			if (ast->type != PIPE)
 				run_cmd_solo(ast);
 			else
 				run_cmd(ast);
-			free(ss);
 		}
 		free(s);
 	}

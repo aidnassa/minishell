@@ -228,29 +228,64 @@ char	*getenvvalue(t_env *env, char *name)
 	free(name);
 	return (ft_strdup("", ""));
 }
-char	*expendenv(t_env *env, char *argv)
+char yesno(char *tmp, char *se)
 {
-	char	*p;
-	char	*pe;
-	char	*tmp;
-	char	*ret;
-	int		f;
-	char	*tmp2;
-		char *value;
+       char c;
 
-	tmp = argv;
-	ret = ft_strdup("", "");
-	while (*tmp)
-	{
-		f = tokendol(&tmp, &p, &pe);
-		tmp2 = ft_strdup(p, pe);
-		if (f)
-			value = getenvvalue(env, tmp2);
-		else
-			value = tmp2;
-		ret = ft_strjoin(ret, value);
-	}
-	return (ret);
+       c = '\0';
+       while (tmp <= se)
+       {
+               c = *tmp;
+               if (c == '"' || c == '\'')
+               {
+                       tmp++;
+                       while (tmp <= se && *tmp !=c )
+                               tmp++;
+                       if (*tmp != c)
+                               return (c);
+               }
+               tmp++;
+       }
+       return (c);
+}
+
+char   *expendenv(t_env *env, char *argv)
+{
+       char *tmp;
+       char *str;
+       char *se;
+       char *sse;
+       char *ee;
+
+       if (!argv || *argv == 0)
+               return argv;
+       tmp = argv;
+       str = ft_strdup("", "");
+       while (*tmp)
+       {
+               se = strchr(tmp, '$');
+               if (se)
+               {
+                       str = ft_strjoin(str, ft_strdup(tmp, se));
+                       
+                       char yes = yesno(tmp, se);
+                       sse = se;
+                       tmp = ++se;
+                       while (*tmp && !strchr(" $'\"", *tmp))
+                               tmp++;
+                       ee = tmp;
+                       if (yes == '\'')
+                               str = ft_strjoin(str, ft_strdup(sse, ee));
+                       else
+                               str = ft_strjoin(str, getenvvalue(env, ft_strdup(se, ee)));
+               }
+               else
+               {
+                       str = ft_strjoin(str, strdup(tmp));
+                       break;
+               }
+       }
+       return (str);
 }
 
 void	addenv(t_env *env, t_env **tmp, char *name, char *value)
@@ -293,9 +328,6 @@ int	_setenv(char *argv[])
 	err = 0;
 	tmp = NULL;
 	while (argv[++i])
-		argv[i] = expendenv(env, argv[i]);
-	i = 0;
-	while (argv[++i])
 	{
 		tokenenv(argv[i], &name, &end, &value);
 		name = ft_strdup(name, end);
@@ -304,6 +336,7 @@ int	_setenv(char *argv[])
 			err = 1;
 			ft_putstr_fd("export: `", 2);
 			ft_putstr_fd(name, 2);
+			ft_putstr_fd("=", 2);
 			ft_putstr_fd(value, 2);
 			ft_putstr_fd("': not a valid identifier\n", 2);
 			free(name);
