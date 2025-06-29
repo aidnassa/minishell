@@ -12,7 +12,56 @@ void	run_cmd(t_cmd *ast)
 		run_red(ast);
 	else if (ast->type == PIPE)
 		run_pipe(ast);
-	return ;
+}
+void	run_cmd2(t_cmd *ast)
+{
+	if (!ast)
+		return ;
+	if (ast->type == EXEC)
+		run_exec(ast);
+	else if (ast->type == REDIR)
+		run_red(ast);
+	else if (ast->type == PIPE)
+		run_right(ast);
+}
+
+void run_right(t_cmd *ast)
+{
+	t_pipe *pip;
+	pip = (t_pipe *)ast;
+	int		pipefd[2];
+	int		status;
+	pid_t	pid1;
+	pid_t	pid2;
+
+	pip = (t_pipe *)ast;
+	pipe(pipefd);
+	pid1 = fork();
+	if (pid1 == 0)
+	{
+		signal(SIGINT, SIG_DFL);
+		dup2(pipefd[1], 1);
+		close(pipefd[0]);
+		close(pipefd[1]);
+		run_cmd((t_cmd *)pip->left);
+	}
+    pid2 = fork();
+    if (pid2 == 0)
+    {
+		signal(SIGINT, SIG_DFL);
+        dup2(pipefd[0], 0);
+        close(pipefd[1]);
+        close(pipefd[0]);
+        run_cmd2((t_cmd *)pip->right);
+    }
+	close(pipefd[1]);
+    close(pipefd[0]); 
+	waitpid(pid1, &status, 0);
+	waitpid(pid2, &status, 0);
+	if(WIFEXITED(status))
+		exit(WEXITSTATUS(status));
+	else if(WIFSIGNALED(status))
+		exit(WTERMSIG(status));
 }
 
 void	run_pipe(t_cmd *ast)
@@ -41,19 +90,18 @@ void	run_pipe(t_cmd *ast)
         dup2(pipefd[0], 0);
         close(pipefd[1]);
         close(pipefd[0]);
-        run_cmd((t_cmd *)pip->right);
-		exit(0);
+        run_cmd2((t_cmd *)pip->right);
     }
     close(pipefd[0]);
     close(pipefd[1]);
+	signal(SIGINT, SIG_IGN);
     waitpid(pid1, &status, 0);
     waitpid(pid2, &status, 0);
-    updateenv(env, NULL, "?", ft_itoa(status % 255));
 	if(WIFEXITED(status))
-	{
-		WEXITSTATUS(status);
-	}
-
+		updateenv(env, NULL, "?", ft_itoa(WEXITSTATUS(status)));
+	else
+		updateenv(env, NULL, "?", ft_itoa(WTERMSIG(status) + 128));
+	signal(SIGINT, hundlesignal);
 }
 
 int	run_built_in(t_cmd *ast, int child)

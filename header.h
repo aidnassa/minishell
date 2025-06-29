@@ -7,6 +7,7 @@
 # include <limits.h>
 # include <stdio.h>
 # include <stdlib.h>
+# include <sys/wait.h>
 # include <string.h>
 # include <sys/stat.h>
 # include <unistd.h>
@@ -97,6 +98,8 @@ int					envcmd(t_env *env);
 int					unsetcmd(char *argv[], t_env **env);
 int				run_built_in(t_cmd *ast, int child);
 void				run_cmd_solo(t_cmd *ast);
+void run_right(t_cmd *ast);
+void	run_cmd2(t_cmd *ast);
 
 // UTILS
 char	*ft_itoa(int nn);
