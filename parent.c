@@ -1,0 +1,101 @@
+#include "header.h"
+
+static void	run_cmd_b(t_cmd *ast);
+
+static int execute_builtin(t_exec *exec)
+{
+	int	status;
+	
+	status = -1;
+	if (!strcmp(exec->argv[0], "echo"))
+		status = echocmd(exec->argv);
+	else if (!strcmp(exec->argv[0], "export"))
+		status = exportcmd(exec->argv, env);
+	else if (!strcmp(exec->argv[0], "unset"))
+		status = unsetcmd(exec->argv, &env);
+	else if (!strcmp(exec->argv[0], "env"))
+		status = envcmd(env);
+	else if (!strcmp(exec->argv[0], "exit"))
+		status = exitcmd(exec->argv);
+	else if (!strcmp(exec->argv[0], "cd"))
+		status = cdcmd(exec->argv);
+	return (status);
+}
+static int	run_exec_b(t_cmd *ast)
+{
+	int		status;
+	t_exec	*exec;
+
+	if (!ast)
+		return (-1);
+	exec = (t_exec *)ast;
+	if (!exec->argv[0])
+		return (-1);
+	status = execute_builtin(exec);
+    return (status);
+}
+static void	run_red_b(t_cmd *ast)
+{
+	t_redir	*red;
+	int		fd;
+	int		old_fd;
+
+	red = (t_redir *)ast;
+	if (red->f == NULL)
+	{
+		fd = red->fd;
+		red->fd = 0;
+	}
+	else
+		fd = open(red->f, red->oflag, 0644);
+	old_fd = dup(red->fd);
+	if (fd == -1)
+		return (perror("open"));
+	if (dup2(fd, red->fd) == -1)
+	{
+		close(fd);
+		return (perror("dup2"));
+	}
+	close(fd);
+	run_cmd_b(red->cmd);
+	dup2(old_fd, red->fd);
+}
+static void	run_cmd_b(t_cmd *ast)
+{
+	if (!ast)
+		return ;
+	if (ast->type == EXEC)
+		run_exec_b(ast);
+	else if (ast->type == REDIR)
+		run_red_b(ast);
+}
+
+int isbuiltin(t_cmd *ast)
+{
+    int     bi;
+    char    *cmd;
+    t_exec  *exec;
+    t_redir *redir;
+
+    bi = 0;
+    while (ast->type == REDIR)
+    {
+        redir = (t_redir *)ast;
+        ast = redir->cmd;
+    }
+    exec = (t_exec *)ast;
+    cmd = exec->argv[0];
+    if (!cmd)
+        return (bi);
+    if (!strcmp(cmd, "echo") || !strcmp(cmd, "cd") || !strcmp(cmd, "env") || !strcmp(cmd, "export") || !strcmp(cmd, "exit") || !strcmp(cmd, "unset"))
+        bi = 1;
+    return (bi);
+}
+
+int run_builtin_parent(t_cmd *ast)
+{
+    if (!isbuiltin(ast))
+        return (-1);
+    run_cmd_b(ast);
+    return (0);
+}

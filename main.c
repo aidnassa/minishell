@@ -394,7 +394,7 @@ void	run_cmd_solo(t_cmd *ast)
 {
 	int		status;
 	pid_t	pid;
-	if (run_builtin_cmd(ast, 0) != -1)
+	if (run_builtin_parent(ast) != -1)
 		return ;
 	pid = fork();
 	if (pid == 0)

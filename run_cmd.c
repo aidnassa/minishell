@@ -108,33 +108,6 @@ void	run_pipe(t_cmd *ast)
 		updateenv(env, NULL, "?", ft_itoa(WTERMSIG(status) + 128));
 	signal(SIGINT, hundlesignal);
 }
-int isbuiltin(t_cmd *ast)
-{
-	t_redir *redir;
-	t_exec *exec;
-	int	status;
-	
-	exec = (t_exec *)ast;
-	if (ast->type == REDIR)
-	{
-		redir = (t_redir *)ast;
-		exec = (t_exec *) redir->cmd;
-	}
-	status = -1;
-	if (!strcmp(exec->argv[0], "echo"))
-		status = 1;
-	else if (!strcmp(exec->argv[0], "export"))
-		status = 1;
-	else if (!strcmp(exec->argv[0], "unset"))
-		status = 1;
-	else if (!strcmp(exec->argv[0], "env"))
-		status = 1;
-	else if (!strcmp(exec->argv[0], "exit"))
-		status = 1;
-	else if (!strcmp(exec->argv[0], "cd"))
-		status = 1;
-	return (status);
-}
 
 int execute_buitin(t_exec *exec)
 {
@@ -155,59 +128,6 @@ int execute_buitin(t_exec *exec)
 		status = cdcmd(exec->argv);
 	return (status);
 }
-int	execute_builtin_redir(t_cmd *ast)
-{
-	int	status;
-	int		fd;
-	int		old_fd;
-	t_redir	*red;
-
-	red = (t_redir *)ast;
-	if (red->f == NULL)
-	{
-		fd = red->fd;
-		red->fd = 0;
-	}
-	else
-		fd = open(red->f, red->oflag, 0644);
-	old_fd = dup(red->fd);
-	if (fd == -1)
-	{
-		perror("open");
-		return (-1);
-	}
-	if (dup2(fd, red->fd) == -1)
-	{
-		close(fd);
-		perror("dup2");
-		return (-1);
-	}
-	close(fd);
-	status = execute_buitin((t_exec *) red->cmd);
-	dup2(old_fd, red->fd);
-	return (status);
-}
-
-int	run_builtin_cmd(t_cmd *ast, int child)
-{
-	int		status;
-	t_exec	*exec;
-
-	if (!isbuiltin(ast))
-		return (-1);
-	if (ast->type == REDIR)
-		return (execute_builtin_redir(ast));
-	exec = (t_exec *) ast;
-	status = execute_buitin(exec);
-	if (status != -1)
-	{
-		updateenv(env, NULL, "?", ft_itoa(status % 255));
-		if (child)
-			exit(status);
-	}
-	return (status);
-}
-
 
 void	walkme(char *path, char **ep, char *end)
 {
@@ -276,6 +196,7 @@ void	error_cmd(char *path)
 
 void	run_exec(t_cmd *ast)
 {
+	int		status;
 	char	*path;
 	t_exec	*exec;
 
@@ -284,7 +205,9 @@ void	run_exec(t_cmd *ast)
 	exec = (t_exec *)ast;
 	if (!exec->argv[0])
 		return ;
-	run_builtin_cmd(ast, 1); // of-course this is running in child
+	status = execute_buitin(exec);
+	if (status != -1)
+		exit(status);
 	if (strchr(exec->argv[0], '/') || exec->argv[0][0] == '.')
 		path = strdup(exec->argv[0]);
 	else

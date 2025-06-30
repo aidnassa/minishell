@@ -70,7 +70,6 @@ t_env				*env;
 t_cmd				*buildredir(t_cmd *cmd, char *s, char *e, int oflag,
 						int fd);
 char				**freeall(char **str, int j);
-int					run_builtin_cmd(t_cmd *ast, int child);
 void				run_cmd(t_cmd *ast);
 void				run_exec(t_cmd *ast);
 char				*hundel_quotes(char ch, char c, char **s);
@@ -84,6 +83,7 @@ int					str_cmp(char *s1, char *s2);
 void				hundlesignal(int sig);
 char				*normilize(char *s, char *ep);
 void				ft_putstr_fd(char *s, int fd);
+int 				run_builtin_parent(t_cmd *ast);
 
 // ENVIREMENT
 t_env				*preenv(char *envp[]);
