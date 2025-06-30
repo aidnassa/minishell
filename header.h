@@ -84,6 +84,10 @@ void				hundlesignal(int sig);
 char				*normilize(char *s, char *ep);
 void				ft_putstr_fd(char *s, int fd);
 int 				run_builtin_parent(t_cmd *ast);
+int					run_built_in(t_cmd *ast, int child);
+void				run_cmd_solo(t_cmd *ast);
+void 				run_right(t_cmd *ast);
+void				run_cmd2(t_cmd *ast);
 
 // ENVIREMENT
 t_env				*preenv(char *envp[]);
@@ -92,16 +96,13 @@ int					updateenv(t_env *env, t_env *new, char *name, char *value);
 char				*expendenv(t_env *env, char *argv);
 
 // BUILT-IN
+int					pwdcmd();
 int					cdcmd(char *argv[]);
 int					echocmd(char *argv[]);
 int					exitcmd(char *argv[]);
 int					exportcmd(char *argv[], t_env *env);
 int					envcmd(t_env *env);
 int					unsetcmd(char *argv[], t_env **env);
-int				run_built_in(t_cmd *ast, int child);
-void				run_cmd_solo(t_cmd *ast);
-void run_right(t_cmd *ast);
-void	run_cmd2(t_cmd *ast);
 
 // UTILS
 char	*ft_itoa(int nn);

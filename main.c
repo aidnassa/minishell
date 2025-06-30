@@ -178,18 +178,12 @@ t_cmd	*parseexec(char **pb, char *ep)
 	while (!peek(pb, ep, "|"))
 	{
 		if (idx > 64) // [!] we might extend this later.
-		{
-			printf("parseexec: to many args\n");
 			return (0);
-		}
 		tkn = gettoken(pb, ep, &s, &e);
 		if (!tkn)
 			break ;
 		if (tkn != 'x')
-		{
-			printf("parseexec: syntax error");
 			return (0);
-		}
 		char *s1 = ft_strdup(s, e);
 		char *s2 = expendenv(env, s1);
 		if (idx != 0 && strcmp(cmd->argv[idx - 1], "export") != 0 && strcmp(s1, s2) != 0)
@@ -403,5 +397,5 @@ void	run_cmd_solo(t_cmd *ast)
 		run_cmd(ast);
 	}
 	waitpid(pid, &status, 0);
-	updateenv(env, NULL, "?", ft_itoa(status % 255));
+	updateenv(env, NULL, "?", ft_itoa(status % 256));
 }

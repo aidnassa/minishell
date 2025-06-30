@@ -12,7 +12,7 @@
 
 #include "header.h"
 
-int	main(void)
+int	pwdcmd(void)
 {
 	int		i;
 	char	path[PATH_MAX];

@@ -33,8 +33,10 @@ static char	*ft_strjoin(char *s1, char *s2)
 	size_t	i;
 
 	i = 0;
-	if (!s1 || !s2)
-		return (NULL);
+	if (!s1)
+		s1 = strdup("");
+	if (!s2)
+		s2 = strdup("");
 	l_s1 = strlen(s1);
 	l_s2 = strlen(s2);
 	str = malloc(l_s1 + l_s2 + 1);
@@ -130,7 +132,7 @@ t_env	*preenv(char *envp[])
 	i = 0;
 	if (!envp)
 		return (0);
-	appendenv(&env, newenv(strdup("?"), strdup("-1")));
+	appendenv(&env, newenv(strdup("?"), strdup("0")));
 	while (envp[i])
 	{
 		tokenenv(envp[i], &name, &end, &value);
@@ -221,6 +223,8 @@ char	*getenvvalue(t_env *env, char *name)
 		if (strcmp(env->name, name) == 0)
 		{
 			free(name);
+			if (!env->value)
+				return (NULL);
 			return (strdup(env->value));
 		}
 		env = env->next;
@@ -261,23 +265,27 @@ char   *expendenv(t_env *env, char *argv)
                return argv;
        tmp = argv;
        str = ft_strdup("", "");
+	   int sq = 0;
        while (*tmp)
        {
                se = strchr(tmp, '$');
                if (se)
                {
                        str = ft_strjoin(str, ft_strdup(tmp, se));
-                       
                        char yes = yesno(tmp, se);
+					   if (yes == '\'')
+					   		sq ^= 1;
                        sse = se;
                        tmp = ++se;
                        while (*tmp && !strchr(" $'\"", *tmp))
                                tmp++;
                        ee = tmp;
-                       if (yes == '\'')
+					   //printf("yes: [%c] prev:[%d]\n", yes, sq);
+                       //if (yes == '\'')
+					   if (sq)
                                str = ft_strjoin(str, ft_strdup(sse, ee));
                        else
-                               str = ft_strjoin(str, getenvvalue(env, ft_strdup(se, ee)));
+						    str = ft_strjoin(str, getenvvalue(env, ft_strdup(se, ee)));
                }
                else
                {
@@ -299,6 +307,8 @@ void	addenv(t_env *env, t_env **tmp, char *name, char *value)
 	{
 		if (strcmp(env2->name, name) == 0)
 		{
+			if (!value) // if value is NULL, and the env already have a not NULL value; just return 
+				return ;
 			free(env2->value);
 			env2->value = value;
 			return ;
@@ -310,7 +320,7 @@ void	addenv(t_env *env, t_env **tmp, char *name, char *value)
 		*tmp = newenv(name, value);
 		return ;
 	}
-	while (tmp2)
+	while (tmp2->next)
 		tmp2 = tmp2->next;
 	tmp2->next = newenv(name, value);
 }
@@ -319,10 +329,10 @@ int	_setenv(char *argv[])
 {
 	int		i;
 	int		err;
+	char	*name;
+	char	*end;
+	char	*value;
 	t_env	*tmp;
-		char *name;
-		char *end;
-		char *value;
 
 	i = 0;
 	err = 0;
@@ -342,7 +352,9 @@ int	_setenv(char *argv[])
 			free(name);
 			continue ;
 		}
-		value = strdup(value);
+		value = NULL;
+		if (strchr(argv[i], '='))
+			value = strdup(value);
 		addenv(env, &tmp, name, value);
 	}
 	appendenv(&env, tmp);

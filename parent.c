@@ -19,6 +19,8 @@ static int execute_builtin(t_exec *exec)
 		status = exitcmd(exec->argv);
 	else if (!strcmp(exec->argv[0], "cd"))
 		status = cdcmd(exec->argv);
+	else if (!strcmp(exec->argv[0], "pwd"))
+		status = pwdcmd();
 	return (status);
 }
 static int	run_exec_b(t_cmd *ast)
@@ -32,6 +34,7 @@ static int	run_exec_b(t_cmd *ast)
 	if (!exec->argv[0])
 		return (-1);
 	status = execute_builtin(exec);
+    updateenv(env, NULL, "?", ft_itoa(status % 256));
     return (status);
 }
 static void	run_red_b(t_cmd *ast)
@@ -87,7 +90,7 @@ int isbuiltin(t_cmd *ast)
     cmd = exec->argv[0];
     if (!cmd)
         return (bi);
-    if (!strcmp(cmd, "echo") || !strcmp(cmd, "cd") || !strcmp(cmd, "env") || !strcmp(cmd, "export") || !strcmp(cmd, "exit") || !strcmp(cmd, "unset"))
+    if (!strcmp(cmd, "pwd") || !strcmp(cmd, "echo") || !strcmp(cmd, "cd") || !strcmp(cmd, "env") || !strcmp(cmd, "export") || !strcmp(cmd, "exit") || !strcmp(cmd, "unset"))
         bi = 1;
     return (bi);
 }

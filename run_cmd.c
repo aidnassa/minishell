@@ -126,6 +126,8 @@ int execute_buitin(t_exec *exec)
 		status = exitcmd(exec->argv);
 	else if (!strcmp(exec->argv[0], "cd"))
 		status = cdcmd(exec->argv);
+	else if (!strcmp(exec->argv[0], "pwd"))
+		status = pwdcmd();
 	return (status);
 }
 
@@ -311,6 +313,7 @@ t_cmd	*buildheredoc(t_cmd *cmd, char *s, char *e, int oflag)
 	char	*str;
 	int		fd;
 	int		fd2;
+
 
 	s = ft_strdup(s, e);
 	fd = open("/tmp/filered", oflag, 0644);
