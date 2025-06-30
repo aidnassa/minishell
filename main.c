@@ -1,10 +1,9 @@
-
 #include "header.h"
 
 int	peek(char **ps, char *es, char *tokn)
 {
 	char	*s;
-
+	
 	s = *ps;
 	while (s < es && strchr(whitespaces, *s))
 		s++;
@@ -82,7 +81,10 @@ int	gettoken(char **ps, char *pe, char **start, char **end)
 				while (s < pe && *s != c)
 					s++;
 				if (*s != c)
+				{
 					printf("quotes not balanced\n");
+					return (0);
+				}
 			}
 			s++;
 		}
@@ -136,6 +138,8 @@ t_cmd	*parseredir(t_cmd *cmd, char **pb, char *pe)
 	char	*s;
 	char	*e;
 
+	if (!cmd)
+		return (NULL);
 	while (peek(pb, pe, "<>"))
 	{
 		tkn = gettoken(pb, pe, 0, 0);
@@ -169,6 +173,8 @@ t_cmd	*parseexec(char **pb, char *ep)
 	rcmd = buildexec();
 	cmd = (t_exec *)rcmd;
 	rcmd = parseredir(rcmd, pb, ep);
+	if (!rcmd)
+		return (NULL);
 	while (!peek(pb, ep, "|"))
 	{
 		if (idx > 64) // [!] we might extend this later.
@@ -207,6 +213,8 @@ t_cmd	*parsepipe(char **pb, char *ep)
 	t_cmd	*cmd;
 
 	cmd = parseexec(pb, ep);
+	if (!cmd)
+		return (NULL);
 	if (peek(pb, ep, "|"))
 	{
 		gettoken(pb, ep, 0, 0);
@@ -367,6 +375,11 @@ int	main(int argc, char *argv[], char *envp[])
 		{
 			add_history(s);
 			ast = parseline(s);
+			if (!ast)
+			{
+				free(s);
+				continue;
+			}
 			if (ast->type != PIPE)
 				run_cmd_solo(ast);
 			else
@@ -381,7 +394,7 @@ void	run_cmd_solo(t_cmd *ast)
 {
 	int		status;
 	pid_t	pid;
-	if (run_built_in(ast, 0) != -1)
+	if (run_builtin_cmd(ast, 0) != -1)
 		return ;
 	pid = fork();
 	if (pid == 0)

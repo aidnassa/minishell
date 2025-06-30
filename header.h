@@ -70,6 +70,7 @@ t_env				*env;
 t_cmd				*buildredir(t_cmd *cmd, char *s, char *e, int oflag,
 						int fd);
 char				**freeall(char **str, int j);
+int					run_builtin_cmd(t_cmd *ast, int child);
 void				run_cmd(t_cmd *ast);
 void				run_exec(t_cmd *ast);
 char				*hundel_quotes(char ch, char c, char **s);
