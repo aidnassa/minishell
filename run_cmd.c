@@ -214,7 +214,7 @@ void	run_exec(t_cmd *ast)
 		path = strdup(exec->argv[0]);
 	else
 		path = get_path(exec->argv[0]);
-	execve(path, exec->argv, env_to_arr(env));
+	execve(path, exec->argv, NULL);// env_to_arr(env));
 	error_cmd(path);
 }
 
@@ -285,11 +285,15 @@ void	run_red(t_cmd *ast)
 		fd = open(red->f, red->oflag, 0644);
 	old_fd = dup(red->fd);
 	if (fd == -1)
-		return (perror("open"));
+	{
+		perror("open");
+		exit(1);
+	}
 	if (dup2(fd, red->fd) == -1)
 	{
 		close(fd);
-		return (perror("dup2"));
+		perror("dup2");
+		exit(1);
 	}
 	close(fd);
 	run_cmd(red->cmd);

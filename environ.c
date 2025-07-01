@@ -157,7 +157,7 @@ int		env_len(t_env *env)
 	}
 	return (len);
 }
-char	**env_to_arr(t_env *env)
+char	**env_to_arr(t_env *envv)
 {
 	int		len;
 	int		i;
@@ -165,22 +165,22 @@ char	**env_to_arr(t_env *env)
 	t_env	*tmp;
 
 	i = 0;
-	if (env)
-		env = env->next;
-	tmp = env;
-	len = env_len(env);
+	tmp = envv;
+	if (tmp)
+		tmp = tmp->next;
+	len = env_len(tmp);
 	if (!len)
 		return (NULL);
 	arr = malloc(sizeof(char *) * len);
-	while (env)
+	while (tmp)
 	{
-		arr[i] = strdup(env->name);
-		if (env->value)
+		arr[i] = strdup(tmp->name);
+		if (tmp->value)
 		{
 			arr[i] = ft_strjoin(arr[i], "=");
-			arr[i] = ft_strjoin(arr[i], env->value);
+			arr[i] = ft_strjoin(arr[i], tmp->value);
 		}
-		env = env->next;
+		tmp = tmp->next;
 		i++;
 	}
 	return (arr);
