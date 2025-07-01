@@ -363,7 +363,7 @@ int	main(int argc, char *argv[], char *envp[])
 		{
 			clear_history();
 			printf("exit\n");
-			exit(1);
+			exit(atoi(getenvvalue(env, strdup("?"))));
 		}
 		else if (s[0] != 0)
 		{
@@ -397,5 +397,8 @@ void	run_cmd_solo(t_cmd *ast)
 		run_cmd(ast);
 	}
 	waitpid(pid, &status, 0);
-	updateenv(env, NULL, "?", ft_itoa(status % 256));
+	if(WIFEXITED(status))
+		updateenv(env, NULL, "?", ft_itoa(WEXITSTATUS(status)));
+	else
+		updateenv(env, NULL, "?", ft_itoa(WTERMSIG(status) + 128));
 }

@@ -214,7 +214,7 @@ void	run_exec(t_cmd *ast)
 		path = strdup(exec->argv[0]);
 	else
 		path = get_path(exec->argv[0]);
-	execve(path, exec->argv, NULL);
+	execve(path, exec->argv, env_to_arr(env));
 	error_cmd(path);
 }
 

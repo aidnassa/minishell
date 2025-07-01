@@ -94,6 +94,7 @@ t_env				*preenv(char *envp[]);
 char				*getenvvalue(t_env *env, char *name);
 int					updateenv(t_env *env, t_env *new, char *name, char *value);
 char				*expendenv(t_env *env, char *argv);
+char				**env_to_arr(t_env *env);
 
 // BUILT-IN
 int					pwdcmd();

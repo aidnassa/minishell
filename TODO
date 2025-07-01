@@ -1,3 +1,4 @@
 TODO LIST:
-[KO] FIX FUCKING SLOWLENESS (fork)
-[KO] SIGNAL CTLR+C IN HEREDOC AND KILL PROCESS
+
+- when type cntr+c give the prompt and update the exit status to '1'
+

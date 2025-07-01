@@ -145,6 +145,46 @@ t_env	*preenv(char *envp[])
 	return (env);
 }
 
+int		env_len(t_env *env)
+{
+	int	len;
+
+	len = 0;
+	while (env)
+	{
+		len++;
+		env = env->next;
+	}
+	return (len);
+}
+char	**env_to_arr(t_env *env)
+{
+	int		len;
+	int		i;
+	char	**arr;
+	t_env	*tmp;
+
+	i = 0;
+	if (env)
+		env = env->next;
+	tmp = env;
+	len = env_len(env);
+	if (!len)
+		return (NULL);
+	arr = malloc(sizeof(char *) * len);
+	while (env)
+	{
+		arr[i] = strdup(env->name);
+		if (env->value)
+		{
+			arr[i] = ft_strjoin(arr[i], "=");
+			arr[i] = ft_strjoin(arr[i], env->value);
+		}
+		env = env->next;
+		i++;
+	}
+	return (arr);
+}
 int	updateenv(t_env *env, t_env *new, char *name, char *value)
 {
 	t_env	*tmp;
@@ -266,6 +306,7 @@ char   *expendenv(t_env *env, char *argv)
        tmp = argv;
        str = ft_strdup("", "");
 	   int sq = 0;
+	   int dq = 0;
        while (*tmp)
        {
                se = strchr(tmp, '$');
@@ -275,17 +316,25 @@ char   *expendenv(t_env *env, char *argv)
                        char yes = yesno(tmp, se);
 					   if (yes == '\'')
 					   		sq ^= 1;
+					   if (yes == '"')
+					   		dq ^= 1;
                        sse = se;
                        tmp = ++se;
-                       while (*tmp && !strchr(" $'\"", *tmp))
-                               tmp++;
+                       while (*tmp && !strchr(" ?$'\"", *tmp))
+						    tmp++;
                        ee = tmp;
-					   //printf("yes: [%c] prev:[%d]\n", yes, sq);
-                       //if (yes == '\'')
-					   if (sq)
-                               str = ft_strjoin(str, ft_strdup(sse, ee));
+					   if (sq && *tmp != '?')
+					   		str = ft_strjoin(str, ft_strdup(sse, ee));
                        else
-						    str = ft_strjoin(str, getenvvalue(env, ft_strdup(se, ee)));
+					   {
+						if (*tmp == '?')
+						{
+							tmp++;
+							str = ft_strjoin(str, getenvvalue(env, strdup("?")));
+						}
+						else
+							str = ft_strjoin(str, getenvvalue(env, ft_strdup(se, ee)));
+					   }
                }
                else
                {
@@ -352,9 +401,10 @@ int	_setenv(char *argv[])
 			free(name);
 			continue ;
 		}
-		value = NULL;
 		if (strchr(argv[i], '='))
 			value = strdup(value);
+		else
+			value = NULL;
 		addenv(env, &tmp, name, value);
 	}
 	appendenv(&env, tmp);
