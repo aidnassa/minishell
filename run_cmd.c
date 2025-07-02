@@ -300,6 +300,7 @@ void	run_red(t_cmd *ast)
 	dup2(old_fd, red->fd);
 }
 
+
 char	*ft_strdup(char *p, char *pe)
 {
 	size_t	n;
@@ -320,6 +321,7 @@ t_cmd	*buildheredoc(t_cmd *cmd, char *s, char *e, int oflag)
 
 
 	s = ft_strdup(s, e);
+	unlink("/tmp/filered");
 	fd = open("/tmp/filered", oflag, 0644);
 	fd2 = open("/tmp/filered", oflag, 0644);
 	unlink("/tmp/filered");

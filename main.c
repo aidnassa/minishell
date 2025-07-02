@@ -118,15 +118,15 @@ t_cmd	*buildpipe(t_cmd *left, t_cmd *right)
 	return ((t_cmd *)cmd);
 }
 
-t_cmd	*buildredir(t_cmd *cmd, char *s, char *e, int oflag, int fd)
+t_cmd	*buildredir(t_cmd *cmd, char *f, char *ef, int oflag, int fd)
 {
 	t_redir	*rcmd;
 
 	rcmd = malloc(sizeof(t_redir));
 	rcmd->type = REDIR;
 	rcmd->cmd = cmd;
-	rcmd->f = s;
-	rcmd->ef = e;
+	rcmd->f = f;
+	rcmd->ef = ef;
 	rcmd->oflag = oflag;
 	rcmd->fd = fd;
 	return ((t_cmd *)rcmd);
@@ -148,6 +148,8 @@ t_cmd	*parseredir(t_cmd *cmd, char **pb, char *pe)
 			ft_putstr_fd("syntax error\n", 2);
 			return (0);
 		}
+		s = expendenv(env, ft_strdup(s, e));
+		s = normilize(s, s + strlen(s));
 		if (tkn == '<')
 			cmd = buildredir(cmd, s, e, O_RDONLY, 0);
 		else if (tkn == '>')
@@ -189,13 +191,16 @@ t_cmd	*parseexec(char **pb, char *ep)
 		if (idx != 0 && strcmp(cmd->argv[idx - 1], "export") != 0 && strcmp(s1, s2) != 0)
 		{
 			s2 = normilize(s2, s2 + strlen(s2));
-			char **s = ft_split(s2, ' ');
+			char **s = ft_splitv2(s2, ' ');
 			int i = -1;
 			while (s[++i])
 				cmd->argv[idx++] = s[i];
 		}
 		else
-			cmd->argv[idx++] = normilize(s2, s2 + strlen(s2));
+		{
+			s2 = normilize(s2, s2 + strlen(s2));
+			cmd->argv[idx++] = s2;
+		}
 		rcmd = parseredir(rcmd, pb, ep);
 	}
 	cmd->argv[idx] = 0;

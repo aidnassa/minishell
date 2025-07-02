@@ -305,36 +305,33 @@ char   *expendenv(t_env *env, char *argv)
                return argv;
        tmp = argv;
        str = ft_strdup("", "");
-	   int sq = 0;
-	   int dq = 0;
+	   char *tmp2 = tmp;
        while (*tmp)
        {
                se = strchr(tmp, '$');
                if (se)
                {
                        str = ft_strjoin(str, ft_strdup(tmp, se));
-                       char yes = yesno(tmp, se);
-					   if (yes == '\'')
-					   		sq ^= 1;
-					   if (yes == '"')
-					   		dq ^= 1;
+                       char yes = yesno(tmp2, se);
                        sse = se;
                        tmp = ++se;
                        while (*tmp && !strchr(" ?$'\"", *tmp))
 						    tmp++;
                        ee = tmp;
-					   if (sq && *tmp != '?')
+					   if (yes == '\'' && yes != '?')
 					   		str = ft_strjoin(str, ft_strdup(sse, ee));
                        else
 					   {
-						if (*tmp == '?')
+						if (*se == '?')
 						{
 							tmp++;
 							str = ft_strjoin(str, getenvvalue(env, strdup("?")));
 						}
+						else if (ee - se == 1)
+							str = ft_strjoin(str, getenvvalue(env, ft_strdup(se, ee)));
 						else
 							str = ft_strjoin(str, getenvvalue(env, ft_strdup(se, ee)));
-					   }
+						}
                }
                else
                {
@@ -344,6 +341,12 @@ char   *expendenv(t_env *env, char *argv)
        }
        return (str);
 }
+// char   *expendenv(t_env *env, char *argv)
+// {
+// 	(void) env;
+// 	printf("argv: [%s]\n", argv);
+// 	return (argv);
+// }
 
 void	addenv(t_env *env, t_env **tmp, char *name, char *value)
 {

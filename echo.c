@@ -10,7 +10,7 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <unistd.h>
+#include "header.h"
 
 static int	ft_strncmp(const char *s1, const char *s2, size_t n)
 {
@@ -61,7 +61,6 @@ static int	argvlen(char *argv[])
 		len++;
 	return (len);
 }
-
 int	echocmd(char *argv[])
 {
 	int	n;
