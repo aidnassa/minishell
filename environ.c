@@ -315,10 +315,12 @@ char   *expendenv(t_env *env, char *argv)
                        char yes = yesno(tmp2, se);
                        sse = se;
                        tmp = ++se;
-                       while (*tmp && !strchr(" ,.?$'\"/", *tmp)) // this is not so accurate
+                       while (*tmp && (ft_isalpha(*tmp) || *tmp == '_'))
 						    tmp++;
                        ee = tmp;
-					   if (yes == '\'' && yes != '?')
+					   if (se == tmp && *tmp == '$')
+							str = ft_strjoin(str, strdup("$"));
+					   else if (yes == '\'' && yes != '?')
 					   		str = ft_strjoin(str, ft_strdup(sse, ee));
                        else
 					   {
@@ -396,6 +398,7 @@ int	_setenv(char *argv[])
 			free(name);
 			continue ;
 		}
+		printf("value: [%s]\n", value);
 		if (strchr(argv[i], '='))
 			value = strdup(value);
 		else

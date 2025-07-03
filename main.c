@@ -187,7 +187,7 @@ t_cmd	*parseexec(char **pb, char *ep)
 		return (NULL);
 	while (!peek(pb, ep, "|"))
 	{
-		if (idx > 64) // [!] we might extend this later.
+		if (idx > 1024) // [!] we might extend this later.
 			return (0);
 		tkn = gettoken(pb, ep, &s, &e);
 		if (!tkn)
@@ -224,11 +224,11 @@ t_cmd	*parsepipe(char **pb, char *ep)
 	{
 		gettoken(pb, ep, 0, 0);
 		// check if the left and right of PIPE have an EXEC;
-		if (**pb == 0 || **pb == '|' || (cmd->type != EXEC && cmd->type != REDIR))// (*(t_exec *)cmd).argv[0] == 0)
+		if (**pb == 0 || **pb == '|' || (cmd->type != EXEC && cmd->type != REDIR) || (cmd->type == EXEC && (*(t_exec *)cmd).argv[0] == 0))// (*(t_exec *)cmd).argv[0] == 0)
 		{
-			ft_putstr_fd("syntax error\n", 2);
+			ft_putstr_fd("syntax error near unexpected token `|'\n", 2);
 			updateenv(env, NULL, "?", ft_itoa(258));
-			return (0);
+			return (NULL);
 		}
 		cmd = buildpipe(cmd, parsepipe(pb, ep));
 	}
@@ -336,11 +336,18 @@ void	revredir(t_cmd **cmd)
 
 t_cmd	*getcmd(char **pb, char *ep)
 {
+	t_pipe	*p;
 	t_cmd	*cmd;
 
 	cmd = parsepipe(pb, ep);
 	if (!cmd || *pb != ep)
 		return (0); // error: line processing not completed. example: "ls | | |"
+	if (cmd->type == PIPE)
+	{
+		p = (t_pipe *)cmd;
+		if (!p->right)
+			return (NULL);
+	}
 	bordercmd(cmd);
 	revredir(&cmd);
 	// print(cmd);
