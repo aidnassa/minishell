@@ -268,6 +268,46 @@ char	*str_cat(char *dst, char *src)
 	rtn[len + 1] = '\0';
 	return (rtn);
 }
+char 	*chek_file(char *path, char *p, char *ep)
+{
+	struct stat st;
+	if (stat(path, &st) == -1)
+		return (ERRNOENT);
+	else if (st.st_mode & S_IFDIR && p >= ep)
+		return (ERRISDIR);
+	else if (st.st_mode & S_IFMT && (st.st_mode & S_IWUSR  || st.st_mode & S_IRUSR) == 0 && p >= ep)
+		return (ERRPERM);
+	else if (st.st_mode & S_IFMT && (st.st_mode & S_IFDIR) == 0 && p < ep)
+		return (ERRNODIR);
+	return(NULL);
+}
+char  *file_error(char *path)
+{
+	char		*p;
+	char		*ep;
+	char		*out;
+
+	p = path;
+	ep = p + strlen(path);
+	while (*p == '/')
+		p++;
+	while (1)
+	{
+		walkme(path , &p, ep);
+		out = chek_file(path, p, ep);
+		if (out || p == ep)
+			break;
+	}
+	if (out)
+	{
+		ft_putstr_fd(path, 2);
+		ft_putstr_fd(out, 2);
+		return(out);
+	}
+	return(NULL);
+}
+
+
 
 void	run_red(t_cmd *ast)
 {
@@ -283,6 +323,8 @@ void	run_red(t_cmd *ast)
 	}
 	else
 		fd = open(red->f, red->oflag, 0644);
+	if (file_error(red->f))
+		exit(1);
 	old_fd = dup(red->fd);
 	if (fd == -1)
 	{
@@ -365,6 +407,5 @@ void	hundlesignal(int sig)
 		rl_on_new_line();
 		rl_replace_line("", 0);
 		rl_redisplay();
-		// sigc = 0;
 	}
 }
