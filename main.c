@@ -367,6 +367,8 @@ int	main(int argc, char *argv[], char *envp[])
 		s = readline("$ ");
 		if (!s)
 		{
+			printf("\033[A");
+			printf("\r\033[2C");
 			clear_history();
 			printf("exit\n");
 			exit(atoi(getenvvalue(env, strdup("?"))));

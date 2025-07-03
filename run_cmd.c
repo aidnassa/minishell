@@ -232,7 +232,8 @@ char	*get_path(char *str)
 	paths = ft_split(path, ':');
 	while (paths[i])
 	{
-		rtn = str_cat(paths[i], str);
+		rtn = str_cat(paths[i], "/");
+		rtn = str_cat(rtn, str);
 		flag = stat(rtn, &fileStat);
 		if (flag == 0)
 			return (rtn);
@@ -252,7 +253,7 @@ char	*str_cat(char *dst, char *src)
 	if (!dst || !src)
 		return (NULL);
 	len = strlen(dst) + strlen(src);
-	rtn = malloc(len + 2);
+	rtn = malloc(len + 1);
 	if (!rtn)
 		return (NULL);
 	i = 0;
@@ -261,11 +262,10 @@ char	*str_cat(char *dst, char *src)
 		rtn[i] = dst[i];
 		i++;
 	}
-	rtn[i++] = '/';
 	j = 0;
 	while (src[j])
 		rtn[i++] = src[j++];
-	rtn[len + 1] = '\0';
+	rtn[i] = '\0';
 	return (rtn);
 }
 char 	*chek_file(char *path, char *p, char *ep)
@@ -363,27 +363,33 @@ char	*ft_strdup(char *p, char *pe)
 t_cmd	*buildheredoc(t_cmd *cmd, char *s, char *e, int oflag)
 {
 	char	*str;
+	char	*path;
+	static int cnt = 1;
+	char	*str2;
 	int		fd;
 	int		fd2;
 	int status;
 	int pid;
 	struct termios	tr;
 
-	(void )e;
-	unlink("/tmp/filered");
-	fd = open("/tmp/filered", oflag, 0644);
-	fd2 = open("/tmp/filered", oflag, 0644);
-	unlink("/tmp/filered");
+	str2 = ft_strdup(s, e);
+	path = str_cat("/tmp/filered", ft_itoa(cnt));
+	cnt++;
+	fd = open(path, oflag, 0644);
+	fd2 = open(path, oflag, 0644);
+	unlink(path);
 	tcgetattr(0, &tr);
 	pid = fork();
+	printf("[%s]\n", str2);
 	if (pid == 0)
 	{
 		signal(SIGINT, SIG_DFL);
 		while (1)
 		{
 			str = readline(">");
-			if (!str || !str_cmp(str, s))
+			if (!str || !str_cmp(str, str2))
 			{
+				// printf("\033[A");
 				free(str);
 				break ;
 			}
@@ -397,15 +403,15 @@ t_cmd	*buildheredoc(t_cmd *cmd, char *s, char *e, int oflag)
 	waitpid(pid, &status, 0);
 	tcsetattr(0, TCSANOW, &tr);
 	close(fd);
+	signal(SIGINT, hundlesignal);
 	if (WIFSIGNALED(status))	
 	{
-		// if (WTERMSIG(status) == SIGINT)
-		// 	write(1,"**\n", 3);
+		if (WTERMSIG(status) == SIGINT)
+			write(1,"\n", 1);
 		updateenv(env, NULL, "?", ft_itoa(1));
 		close(fd2);
 		return(NULL);
 	}
-	signal(SIGINT, hundlesignal);
 	cmd = buildredir(cmd, NULL, NULL, oflag, fd2);
 	return (cmd);
 }
