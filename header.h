@@ -11,6 +11,7 @@
 # include <string.h>
 # include <sys/stat.h>
 # include <unistd.h>
+#include <termios.h>
 # include <readline/history.h>
 # include "readline/readline.h"
 
@@ -37,7 +38,7 @@ typedef struct s_cmd
 typedef struct s_exec
 {
 	t_type			type;
-	char			*argv[64];
+	char			*argv[1024];
 }					t_exec;
 
 typedef struct s_pipe
@@ -107,4 +108,6 @@ int					unsetcmd(char *argv[], t_env **env);
 
 // UTILS
 char	*ft_itoa(int nn);
+int		ft_isalnum(int c);
+int		ft_isalpha(int c);
 #endif

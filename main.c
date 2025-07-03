@@ -146,6 +146,7 @@ t_cmd	*parseredir(t_cmd *cmd, char **pb, char *pe)
 		if (gettoken(pb, pe, &s, &e) != 'x')
 		{
 			ft_putstr_fd("syntax error\n", 2);
+			updateenv(env, NULL, "?", ft_itoa(258));
 			return (0);
 		}
 		if (tkn == '<')
@@ -155,14 +156,27 @@ t_cmd	*parseredir(t_cmd *cmd, char **pb, char *pe)
 		else if (tkn == '+')
 			cmd = buildredir(cmd, s, e, O_WRONLY | O_CREAT | O_APPEND, 1);
 		else if (tkn == '-')
+<<<<<<< HEAD
+			cmd = buildheredoc(cmd, s, e, O_CREAT | O_RDWR);
+		if (!cmd)
+			return (NULL);
+=======
 		{	cmd = buildheredoc(cmd, s, e, O_CREAT | O_RDWR);
 			if (!cmd)
 				return(NULL);
 		}
+>>>>>>> 1f9d1e858ebcf6a40c04b24384b5d845ec07753a
 	}
 	return (cmd);
 }
 
+int envonly(char *s1)
+{
+	if (!strchr(s1, '\'') && !strchr(s1, '"'))
+		return (1);
+	return (0);
+}
+	
 t_cmd	*parseexec(char **pb, char *ep)
 {
 	int		tkn;
@@ -180,7 +194,7 @@ t_cmd	*parseexec(char **pb, char *ep)
 		return (NULL);
 	while (!peek(pb, ep, "|"))
 	{
-		if (idx > 64) // [!] we might extend this later.
+		if (idx > 1024) // [!] we might extend this later.
 			return (0);
 		tkn = gettoken(pb, ep, &s, &e);
 		if (!tkn)
@@ -189,7 +203,8 @@ t_cmd	*parseexec(char **pb, char *ep)
 			return (0);
 		char *s1 = ft_strdup(s, e);
 		char *s2 = expendenv(env, s1);
-		if (idx != 0 && strcmp(cmd->argv[idx - 1], "export") != 0 && strcmp(s1, s2) != 0)
+		//if (idx != 0 && strcmp(cmd->argv[idx - 1], "export") != 0 && strcmp(s1, s2) != 0)
+		if (strcmp(s1, s2) != 0 && envonly(s1))
 		{
 			s2 = normilize(s2, s2 + strlen(s2));
 			char **s = ft_splitv2(s2, ' ');
@@ -198,10 +213,7 @@ t_cmd	*parseexec(char **pb, char *ep)
 				cmd->argv[idx++] = s[i];
 		}
 		else
-		{
-			s2 = normilize(s2, s2 + strlen(s2));
-			cmd->argv[idx++] = s2;
-		}
+			cmd->argv[idx++] = normilize(s2, s2 + strlen(s2));
 		rcmd = parseredir(rcmd, pb, ep);
 	}
 	cmd->argv[idx] = 0;
@@ -219,10 +231,11 @@ t_cmd	*parsepipe(char **pb, char *ep)
 	{
 		gettoken(pb, ep, 0, 0);
 		// check if the left and right of PIPE have an EXEC;
-		if (**pb == 0 || **pb == '|' || (cmd->type != EXEC && cmd->type != REDIR))// (*(t_exec *)cmd).argv[0] == 0)
+		if (**pb == 0 || **pb == '|' || (cmd->type != EXEC && cmd->type != REDIR) || (cmd->type == EXEC && (*(t_exec *)cmd).argv[0] == 0))// (*(t_exec *)cmd).argv[0] == 0)
 		{
-			ft_putstr_fd("syntax error\n", 2);
-			return (0);
+			ft_putstr_fd("syntax error near unexpected token `|'\n", 2);
+			updateenv(env, NULL, "?", ft_itoa(258));
+			return (NULL);
 		}
 		cmd = buildpipe(cmd, parsepipe(pb, ep));
 	}
@@ -330,11 +343,18 @@ void	revredir(t_cmd **cmd)
 
 t_cmd	*getcmd(char **pb, char *ep)
 {
+	t_pipe	*p;
 	t_cmd	*cmd;
 
 	cmd = parsepipe(pb, ep);
 	if (!cmd || *pb != ep)
 		return (0); // error: line processing not completed. example: "ls | | |"
+	if (cmd->type == PIPE)
+	{
+		p = (t_pipe *)cmd;
+		if (!p->right)
+			return (NULL);
+	}
 	bordercmd(cmd);
 	revredir(&cmd);
 	// print(cmd);
@@ -370,8 +390,10 @@ int	main(int argc, char *argv[], char *envp[])
 			printf("\033[A");
 			printf("\r\033[2C");
 			clear_history();
+			printf("\033[A");
+			printf("\r\033[2C");
 			printf("exit\n");
-			exit(atoi(getenvvalue(env, strdup("?"))));
+			exit(atoi(getenvvalue(env, strdup("?"))) % 256);
 		}
 		else if (s[0] != 0)
 		{
