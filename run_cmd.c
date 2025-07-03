@@ -308,6 +308,11 @@ char  *file_error(char *path)
 	}
 	return(NULL);
 }
+<<<<<<< HEAD
+=======
+
+
+>>>>>>> 1f9d1e858ebcf6a40c04b24384b5d845ec07753a
 
 void	run_red(t_cmd *ast)
 {
@@ -357,6 +362,9 @@ char	*ft_strdup(char *p, char *pe)
 	strlcpy(s, p, n);
 	return (s);
 }
+
+#include <termios.h>
+
 t_cmd	*buildheredoc(t_cmd *cmd, char *s, char *e, int oflag)
 {
 	char	*str;
@@ -436,6 +444,5 @@ void	hundlesignal(int sig)
 		rl_on_new_line();
 		rl_replace_line("", 0);
 		rl_redisplay();
-		// sigc = 0;
 	}
 }
