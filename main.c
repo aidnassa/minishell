@@ -146,6 +146,7 @@ t_cmd	*parseredir(t_cmd *cmd, char **pb, char *pe)
 		if (gettoken(pb, pe, &s, &e) != 'x')
 		{
 			ft_putstr_fd("syntax error\n", 2);
+			updateenv(env, NULL, "?", ft_itoa(258));
 			return (0);
 		}
 		s = expendenv(env, ft_strdup(s, e));
@@ -162,6 +163,13 @@ t_cmd	*parseredir(t_cmd *cmd, char **pb, char *pe)
 	return (cmd);
 }
 
+int envonly(char *s1)
+{
+	if (!strchr(s1, '\'') && !strchr(s1, '"'))
+		return (1);
+	return (0);
+}
+	
 t_cmd	*parseexec(char **pb, char *ep)
 {
 	int		tkn;
@@ -188,7 +196,8 @@ t_cmd	*parseexec(char **pb, char *ep)
 			return (0);
 		char *s1 = ft_strdup(s, e);
 		char *s2 = expendenv(env, s1);
-		if (idx != 0 && strcmp(cmd->argv[idx - 1], "export") != 0 && strcmp(s1, s2) != 0)
+		//if (idx != 0 && strcmp(cmd->argv[idx - 1], "export") != 0 && strcmp(s1, s2) != 0)
+		if (strcmp(s1, s2) != 0 && envonly(s1))
 		{
 			s2 = normilize(s2, s2 + strlen(s2));
 			char **s = ft_splitv2(s2, ' ');
@@ -197,10 +206,7 @@ t_cmd	*parseexec(char **pb, char *ep)
 				cmd->argv[idx++] = s[i];
 		}
 		else
-		{
-			s2 = normilize(s2, s2 + strlen(s2));
-			cmd->argv[idx++] = s2;
-		}
+			cmd->argv[idx++] = normilize(s2, s2 + strlen(s2));
 		rcmd = parseredir(rcmd, pb, ep);
 	}
 	cmd->argv[idx] = 0;
@@ -221,6 +227,7 @@ t_cmd	*parsepipe(char **pb, char *ep)
 		if (**pb == 0 || **pb == '|' || (cmd->type != EXEC && cmd->type != REDIR))// (*(t_exec *)cmd).argv[0] == 0)
 		{
 			ft_putstr_fd("syntax error\n", 2);
+			updateenv(env, NULL, "?", ft_itoa(258));
 			return (0);
 		}
 		cmd = buildpipe(cmd, parsepipe(pb, ep));
@@ -368,7 +375,7 @@ int	main(int argc, char *argv[], char *envp[])
 		{
 			clear_history();
 			printf("exit\n");
-			exit(atoi(getenvvalue(env, strdup("?"))));
+			exit(atoi(getenvvalue(env, strdup("?"))) % 256);
 		}
 		else if (s[0] != 0)
 		{

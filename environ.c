@@ -218,7 +218,7 @@ int	updateenv(t_env *env, t_env *new, char *name, char *value)
 // name should not begin with a digit
 int	validname(char *name)
 {
-	if (*name == '\0' || (*name > '0' && *name <= '9'))
+	if (*name == '\0' || (!ft_isalpha(*name) && *name != '_'))
 		return (0);
 	while (*name && ((*name >= 'a' && *name <= 'z') || (*name >= 'A'
 				&& *name <= 'Z') || (*name >= '0' && *name <= '9')
@@ -315,7 +315,7 @@ char   *expendenv(t_env *env, char *argv)
                        char yes = yesno(tmp2, se);
                        sse = se;
                        tmp = ++se;
-                       while (*tmp && !strchr(" ?$'\"", *tmp))
+                       while (*tmp && !strchr(" ,.?$'\"/", *tmp)) // this is not so accurate
 						    tmp++;
                        ee = tmp;
 					   if (yes == '\'' && yes != '?')
@@ -327,11 +327,9 @@ char   *expendenv(t_env *env, char *argv)
 							tmp++;
 							str = ft_strjoin(str, getenvvalue(env, strdup("?")));
 						}
-						else if (ee - se == 1)
-							str = ft_strjoin(str, getenvvalue(env, ft_strdup(se, ee)));
 						else
 							str = ft_strjoin(str, getenvvalue(env, ft_strdup(se, ee)));
-						}
+					   }
                }
                else
                {
@@ -341,12 +339,6 @@ char   *expendenv(t_env *env, char *argv)
        }
        return (str);
 }
-// char   *expendenv(t_env *env, char *argv)
-// {
-// 	(void) env;
-// 	printf("argv: [%s]\n", argv);
-// 	return (argv);
-// }
 
 void	addenv(t_env *env, t_env **tmp, char *name, char *value)
 {

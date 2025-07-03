@@ -107,4 +107,6 @@ int					unsetcmd(char *argv[], t_env **env);
 
 // UTILS
 char	*ft_itoa(int nn);
+int		ft_isalnum(int c);
+int		ft_isalpha(int c);
 #endif
