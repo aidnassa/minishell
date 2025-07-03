@@ -322,9 +322,11 @@ void	run_red(t_cmd *ast)
 		red->fd = 0;
 	}
 	else
+	{
 		fd = open(red->f, red->oflag, 0644);
-	if (file_error(red->f))
-		exit(1);
+		if (file_error(red->f))
+			exit(1);
+	}
 	old_fd = dup(red->fd);
 	if (fd == -1)
 	{
@@ -355,31 +357,55 @@ char	*ft_strdup(char *p, char *pe)
 	strlcpy(s, p, n);
 	return (s);
 }
+
+#include <termios.h>
+
 t_cmd	*buildheredoc(t_cmd *cmd, char *s, char *e, int oflag)
 {
 	char	*str;
 	int		fd;
 	int		fd2;
+	int status;
+	int pid;
+	struct termios	tr;
 
-
-	s = ft_strdup(s, e);
+	(void )e;
 	unlink("/tmp/filered");
 	fd = open("/tmp/filered", oflag, 0644);
 	fd2 = open("/tmp/filered", oflag, 0644);
 	unlink("/tmp/filered");
-	while (1)
+	tcgetattr(0, &tr);
+	pid = fork();
+	if (pid == 0)
 	{
-		str = readline(">");
-		if (!str || !str_cmp(str, s))
+		signal(SIGINT, SIG_DFL);
+		while (1)
 		{
+			str = readline(">");
+			if (!str || !str_cmp(str, s))
+			{
+				free(str);
+				break ;
+			}
+			write(fd, str, strlen(str));
+			write(fd, "\n", 1);
 			free(str);
-			break ;
 		}
-		write(fd, str, strlen(str));
-		write(fd, "\n", 1);
-		free(str);
+		exit(0);
 	}
+	signal(SIGINT, SIG_IGN);
+	waitpid(pid, &status, 0);
+	tcsetattr(0, TCSANOW, &tr);
 	close(fd);
+	if (WIFSIGNALED(status))	
+	{
+		// if (WTERMSIG(status) == SIGINT)
+		// 	write(1,"**\n", 3);
+		updateenv(env, NULL, "?", ft_itoa(1));
+		close(fd2);
+		return(NULL);
+	}
+	signal(SIGINT, hundlesignal);
 	cmd = buildredir(cmd, NULL, NULL, oflag, fd2);
 	return (cmd);
 }
