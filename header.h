@@ -11,6 +11,7 @@
 # include <string.h>
 # include <sys/stat.h>
 # include <unistd.h>
+#include <termios.h>
 # include <readline/history.h>
 # include "readline/readline.h"
 

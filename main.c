@@ -149,8 +149,6 @@ t_cmd	*parseredir(t_cmd *cmd, char **pb, char *pe)
 			updateenv(env, NULL, "?", ft_itoa(258));
 			return (0);
 		}
-		s = expendenv(env, ft_strdup(s, e));
-		s = normilize(s, s + strlen(s));
 		if (tkn == '<')
 			cmd = buildredir(cmd, s, e, O_RDONLY, 0);
 		else if (tkn == '>')
@@ -159,6 +157,8 @@ t_cmd	*parseredir(t_cmd *cmd, char **pb, char *pe)
 			cmd = buildredir(cmd, s, e, O_WRONLY | O_CREAT | O_APPEND, 1);
 		else if (tkn == '-')
 			cmd = buildheredoc(cmd, s, e, O_CREAT | O_RDWR);
+		if (!cmd)
+			return (NULL);
 	}
 	return (cmd);
 }
@@ -381,6 +381,8 @@ int	main(int argc, char *argv[], char *envp[])
 		if (!s)
 		{
 			clear_history();
+			printf("\033[A");
+			printf("\r\033[2C");
 			printf("exit\n");
 			exit(atoi(getenvvalue(env, strdup("?"))) % 256);
 		}

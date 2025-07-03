@@ -234,7 +234,8 @@ char	*get_path(char *str)
 	paths = ft_split(path, ':');
 	while (paths[i])
 	{
-		rtn = str_cat(paths[i], str);
+		rtn = str_cat(paths[i], "/");
+		rtn = str_cat(rtn, str);
 		flag = stat(rtn, &fileStat);
 		if (flag == 0)
 			return (rtn);
@@ -254,7 +255,7 @@ char	*str_cat(char *dst, char *src)
 	if (!dst || !src)
 		return (NULL);
 	len = strlen(dst) + strlen(src);
-	rtn = malloc(len + 2);
+	rtn = malloc(len + 1);
 	if (!rtn)
 		return (NULL);
 	i = 0;
@@ -263,12 +264,49 @@ char	*str_cat(char *dst, char *src)
 		rtn[i] = dst[i];
 		i++;
 	}
-	rtn[i++] = '/';
 	j = 0;
 	while (src[j])
 		rtn[i++] = src[j++];
-	rtn[len + 1] = '\0';
+	rtn[i] = '\0';
 	return (rtn);
+}
+char 	*chek_file(char *path, char *p, char *ep)
+{
+	struct stat st;
+	if (stat(path, &st) == -1)
+		return (ERRNOENT);
+	else if (st.st_mode & S_IFDIR && p >= ep)
+		return (ERRISDIR);
+	else if (st.st_mode & S_IFMT && (st.st_mode & S_IWUSR  || st.st_mode & S_IRUSR) == 0 && p >= ep)
+		return (ERRPERM);
+	else if (st.st_mode & S_IFMT && (st.st_mode & S_IFDIR) == 0 && p < ep)
+		return (ERRNODIR);
+	return(NULL);
+}
+char  *file_error(char *path)
+{
+	char		*p;
+	char		*ep;
+	char		*out;
+
+	p = path;
+	ep = p + strlen(path);
+	while (*p == '/')
+		p++;
+	while (1)
+	{
+		walkme(path , &p, ep);
+		out = chek_file(path, p, ep);
+		if (out || p == ep)
+			break;
+	}
+	if (out)
+	{
+		ft_putstr_fd(path, 2);
+		ft_putstr_fd(out, 2);
+		return(out);
+	}
+	return(NULL);
 }
 
 void	run_red(t_cmd *ast)
@@ -284,7 +322,11 @@ void	run_red(t_cmd *ast)
 		red->fd = 0;
 	}
 	else
+	{
 		fd = open(red->f, red->oflag, 0644);
+		if (file_error(red->f))
+			exit(1);
+	}
 	old_fd = dup(red->fd);
 	if (fd == -1)
 	{
@@ -318,28 +360,55 @@ char	*ft_strdup(char *p, char *pe)
 t_cmd	*buildheredoc(t_cmd *cmd, char *s, char *e, int oflag)
 {
 	char	*str;
+	char	*path;
+	static int cnt = 1;
+	char	*str2;
 	int		fd;
 	int		fd2;
+	int status;
+	int pid;
+	struct termios	tr;
 
-
-	s = ft_strdup(s, e);
-	unlink("/tmp/filered");
-	fd = open("/tmp/filered", oflag, 0644);
-	fd2 = open("/tmp/filered", oflag, 0644);
-	unlink("/tmp/filered");
-	while (1)
+	str2 = ft_strdup(s, e);
+	path = str_cat("/tmp/filered", ft_itoa(cnt));
+	cnt++;
+	fd = open(path, oflag, 0644);
+	fd2 = open(path, oflag, 0644);
+	unlink(path);
+	tcgetattr(0, &tr);
+	pid = fork();
+	printf("[%s]\n", str2);
+	if (pid == 0)
 	{
-		str = readline(">");
-		if (!str || !str_cmp(str, s))
+		signal(SIGINT, SIG_DFL);
+		while (1)
 		{
+			str = readline(">");
+			if (!str || !str_cmp(str, str2))
+			{
+				// printf("\033[A");
+				free(str);
+				break ;
+			}
+			write(fd, str, strlen(str));
+			write(fd, "\n", 1);
 			free(str);
-			break ;
 		}
-		write(fd, str, strlen(str));
-		write(fd, "\n", 1);
-		free(str);
+		exit(0);
 	}
+	signal(SIGINT, SIG_IGN);
+	waitpid(pid, &status, 0);
+	tcsetattr(0, TCSANOW, &tr);
 	close(fd);
+	signal(SIGINT, hundlesignal);
+	if (WIFSIGNALED(status))	
+	{
+		if (WTERMSIG(status) == SIGINT)
+			write(1,"\n", 1);
+		updateenv(env, NULL, "?", ft_itoa(1));
+		close(fd2);
+		return(NULL);
+	}
 	cmd = buildredir(cmd, NULL, NULL, oflag, fd2);
 	return (cmd);
 }
