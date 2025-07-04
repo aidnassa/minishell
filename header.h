@@ -110,4 +110,5 @@ int					unsetcmd(char *argv[], t_env **env);
 char 				*ft_itoa(int nn);
 int					ft_isalnum(int c);
 int					ft_isalpha(int c);
+int					argvlen(char *argv[]);
 #endif

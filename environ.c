@@ -78,19 +78,6 @@ void	listenv(t_env *env)
 		env = env->next;
 	}
 }
-
-int	argvlen(char *argv[])
-{
-	int	len;
-
-	len = 0;
-	if (!argv)
-		return (0);
-	while (argv[len])
-		len++;
-	return (len);
-}
-
 // v2
 int	tokenenv(char *envp, char **name, char **end, char **value)
 {

@@ -12,30 +12,6 @@
 
 #include "header.h"
 
-// static char	*ft_strdup(char *p, char *pe)
-// {
-// 	size_t	n;
-// 	char	*s;
-
-// 	n = (pe - p) + 1;
-// 	s = malloc(n);
-// 	if (!s)
-// 		return (NULL);
-// 	strlcpy(s, p, n);
-// 	return (s);
-// }
-
-static int	argvlen(char *argv[])
-{
-	int	len;
-
-	len = 0;
-	if (!argv)
-		return (0);
-	while (argv[len])
-		len++;
-	return (len);
-}
 
 static void	walkme(char *path, char **ep, char *end)
 {

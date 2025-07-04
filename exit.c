@@ -12,18 +12,6 @@
 
 #include "header.h"
 
-static int	argvlen(char *argv[])
-{
-	int	len;
-
-	len = 0;
-	if (!argv)
-		return (0);
-	while (argv[len])
-		len++;
-	return (len);
-}
-
 long	getstatus(char *argv, int *err)
 {
 	unsigned long	status;
