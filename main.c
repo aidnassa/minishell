@@ -170,29 +170,29 @@ int envonly(char *s1)
 	return (0);
 }
 
-void	append_argv(char **argv, char *arg)
+char	**append_argv(char **argv, char *arg)
 {
-	int i = -1;
-	int len;
-	char 	**tmp;
+	int i;
+	int v;
+	char **tmp;
 
+	i = 0;
 	if (!arg)
-		return ;
-	len = 0;
-	while (argv && argv[len])
-		len++;
-	len += 1;
-	tmp = malloc(sizeof(char *) * len + 1);
-	tmp[len] = NULL;
-	while (argv && ++i < len - 1)
+		return (argv);
+	while (argv && argv[i])
+		i++;
+	tmp = malloc(sizeof(char *) * (i + 2));
+	v = 0;
+	while (argv && argv[v])
 	{
-		strcpy(tmp[i], argv[i]);
-		free(argv[i]);
+		tmp[v] = strdup(argv[v]);
+		free(argv[v]);
+		v++;
 	}
-	strcpy(tmp[i], argv[i]);
-	free(argv[i]);
+	tmp[v] = strdup(arg);
+	tmp[v + 1] = NULL;
 	free(argv);
-	argv = tmp;
+	return (tmp);
 }
 t_cmd	*parseexec(char **pb, char *ep)
 {
@@ -211,7 +211,7 @@ t_cmd	*parseexec(char **pb, char *ep)
 		return (NULL);
 	while (!peek(pb, ep, "|"))
 	{
-		if (idx > 1024) // [!] we might extend this later.
+		if (idx > 1024) // We should protect the max of argument a command can have
 			return (0);
 		tkn = gettoken(pb, ep, &s, &e);
 		if (!tkn)
@@ -227,19 +227,12 @@ t_cmd	*parseexec(char **pb, char *ep)
 			char **s = ft_splitv2(s2, ' ');
 			int i = -1;
 			while (s[++i])
-			{
-				cmd->argv[idx++] = s[i];
-				//append_argv(cmd->argv, s[i]);
-			}
+				append_argv(cmd->argv, s[i]);
 		}
 		else
-		{
-			cmd->argv[idx++] = normilize(s2, s2 + strlen(s2));
-			//append_argv(cmd->argv, normilize(s2, s2 + strlen(s2)));
-		}
+			cmd->argv = append_argv(cmd->argv, normilize(s2, s2 + strlen(s2)));
 		rcmd = parseredir(rcmd, pb, ep);
 	}
-	//cmd->argv[idx] = 0;
 	return (rcmd);
 }
 

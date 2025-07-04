@@ -38,7 +38,7 @@ typedef struct s_cmd
 typedef struct s_exec
 {
 	t_type			type;
-	char			*argv[1024];
+	char			**argv;
 }					t_exec;
 
 typedef struct s_pipe
