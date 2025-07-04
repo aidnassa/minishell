@@ -12,6 +12,19 @@
 
 #include "header.h"
 
+// static char	*ft_strdup(char *p, char *pe)
+// {
+// 	size_t	n;
+// 	char	*s;
+
+// 	n = (pe - p) + 1;
+// 	s = malloc(n);
+// 	if (!s)
+// 		return (NULL);
+// 	strlcpy(s, p, n);
+// 	return (s);
+// }
+
 static int	argvlen(char *argv[])
 {
 	int	len;
@@ -24,11 +37,70 @@ static int	argvlen(char *argv[])
 	return (len);
 }
 
+static void	walkme(char *path, char **ep, char *end)
+{
+	int		i;
+	char	*p;
+
+	i = 0;
+	p = *ep;
+	if (path != p && p != end && p[i] == 0)
+		p[i++] = '/';
+	while (p[i] && p[i] != '/')
+		i++;
+	if (p[i] == '/')
+	{
+		while (p[i] == '/' && p[i + 1] == '/')
+			i++;
+		p[i] = 0;
+	}
+	*ep = p + i;
+}
+static char	*checkpath(char *path)
+{
+	struct stat	st;
+
+	if (stat(path, &st) == -1)
+		return (ERRNOENT);
+	else if (!S_ISDIR(st.st_mode))
+		return (ERRNODIR);
+	else if (access(path, R_OK | X_OK) == -1)
+		return (ERRPERM);
+	return (ERRCMD);
+}
+
+static char	*error_cmd(char *path)
+{
+	int			n;
+	char		*p;
+	char		*ep;
+	char		*out;
+
+	n = 1;
+	p = path;
+	ep = path + strlen(path);
+	while (*p == '/')
+		p++;
+	while (n)
+	{
+		walkme(path, &p, ep);
+		out = checkpath(path);
+		if (out != ERRCMD|| p >= ep)
+			break;
+	}
+	return (out);
+}
 void	error(char *path)
 {
+	char *tmp;
+	char *out;
+
+	tmp = strdup(path);
 	ft_putstr_fd("cd: ", 2);
+	out = error_cmd(tmp);
 	ft_putstr_fd(path, 2);
-	ft_putstr_fd(": No such file or directory\n", 2);
+	ft_putstr_fd(out, 2);
+	free(tmp);
 }
 int	cdcmd(char *argv[])
 {
@@ -39,7 +111,7 @@ int	cdcmd(char *argv[])
 
 	argc = argvlen(argv);
 	if (argc == 1)
-		err = chdir(getenv("HOME"));
+		err = chdir(getenvvalue(env, strdup("HOME")));
 	else
 		err = chdir(argv[1]);
 	if (err)

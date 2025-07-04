@@ -169,7 +169,31 @@ int envonly(char *s1)
 		return (1);
 	return (0);
 }
-	
+
+void	append_argv(char **argv, char *arg)
+{
+	int i = -1;
+	int len;
+	char 	**tmp;
+
+	if (!arg)
+		return ;
+	len = 0;
+	while (argv && argv[len])
+		len++;
+	len += 1;
+	tmp = malloc(sizeof(char *) * len + 1);
+	tmp[len] = NULL;
+	while (argv && ++i < len - 1)
+	{
+		strcpy(tmp[i], argv[i]);
+		free(argv[i]);
+	}
+	strcpy(tmp[i], argv[i]);
+	free(argv[i]);
+	free(argv);
+	argv = tmp;
+}
 t_cmd	*parseexec(char **pb, char *ep)
 {
 	int		tkn;
@@ -203,13 +227,19 @@ t_cmd	*parseexec(char **pb, char *ep)
 			char **s = ft_splitv2(s2, ' ');
 			int i = -1;
 			while (s[++i])
+			{
 				cmd->argv[idx++] = s[i];
+				//append_argv(cmd->argv, s[i]);
+			}
 		}
 		else
+		{
 			cmd->argv[idx++] = normilize(s2, s2 + strlen(s2));
+			//append_argv(cmd->argv, normilize(s2, s2 + strlen(s2)));
+		}
 		rcmd = parseredir(rcmd, pb, ep);
 	}
-	cmd->argv[idx] = 0;
+	//cmd->argv[idx] = 0;
 	return (rcmd);
 }
 
@@ -380,11 +410,7 @@ int	main(int argc, char *argv[], char *envp[])
 		s = readline("$ ");
 		if (!s)
 		{
-			printf("\033[A");
-			printf("\r\033[2C");
 			clear_history();
-			printf("\033[A");
-			printf("\r\033[2C");
 			printf("exit\n");
 			exit(atoi(getenvvalue(env, strdup("?"))) % 256);
 		}
