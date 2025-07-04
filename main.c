@@ -156,16 +156,9 @@ t_cmd	*parseredir(t_cmd *cmd, char **pb, char *pe)
 		else if (tkn == '+')
 			cmd = buildredir(cmd, s, e, O_WRONLY | O_CREAT | O_APPEND, 1);
 		else if (tkn == '-')
-<<<<<<< HEAD
 			cmd = buildheredoc(cmd, s, e, O_CREAT | O_RDWR);
 		if (!cmd)
 			return (NULL);
-=======
-		{	cmd = buildheredoc(cmd, s, e, O_CREAT | O_RDWR);
-			if (!cmd)
-				return(NULL);
-		}
->>>>>>> 1f9d1e858ebcf6a40c04b24384b5d845ec07753a
 	}
 	return (cmd);
 }

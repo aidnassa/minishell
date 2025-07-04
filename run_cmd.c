@@ -308,12 +308,6 @@ char  *file_error(char *path)
 	}
 	return(NULL);
 }
-<<<<<<< HEAD
-=======
-
-
->>>>>>> 1f9d1e858ebcf6a40c04b24384b5d845ec07753a
-
 void	run_red(t_cmd *ast)
 {
 	t_redir	*red;
