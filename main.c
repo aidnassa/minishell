@@ -400,6 +400,7 @@ int	main(int argc, char *argv[], char *envp[])
 	signal(SIGQUIT, SIG_IGN);
 	while (1)
 	{
+		signal(SIGINT, hundlesignal);
 		if (WTERMSIG(nmb))
 			hundl_sig();
 		s = readline("$ ");
@@ -451,11 +452,11 @@ void	run_cmd_solo(t_cmd *ast)
 
 void hundl_sig()
 {
+	signal(SIGKILL, SIG_IGN);
 	printf("\n");
 	if (WTERMSIG(nmb) == SIGINT)
 		updateenv(env, "?", ft_itoa(1));
 	else
 		updateenv(env, "?", ft_itoa(WTERMSIG(nmb) + 128));
-	signal(SIGINT, hundlesignal);
 	nmb = 0;
 }
