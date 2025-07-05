@@ -235,7 +235,7 @@ char	*get_path(char *str)
 
 	i = 0;
 	if (str && *str == 0)
-		return (str);
+		return (strdup(str));
 	path = getenvvalue(env, strdup("PATH"));
 	paths = ft_split(path, ':');
 	while (paths[i])

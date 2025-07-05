@@ -310,7 +310,7 @@ char   *expendenv(t_env *env, char *argv)
                        while (*tmp && (ft_isalpha(*tmp) || *tmp == '_'))
 						    tmp++;
                        ee = tmp;
-					   if (se == tmp && *tmp == '$')
+					   if (se == tmp)
 							str = ft_strjoin(str, strdup("$"));
 					   else if (yes == '\'' && yes != '?')
 					   		str = ft_strjoin(str, ft_strdup(sse, ee));
