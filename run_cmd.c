@@ -1,5 +1,6 @@
 #include "header.h"
 
+extern	int nmb;
 char	*str_cat(char *dst, char *src);
 
 void	run_cmd(t_cmd *ast)
@@ -109,10 +110,9 @@ void	run_pipe(t_cmd *ast)
 	if(WIFEXITED(status))
 		updateenv(env, "?", ft_itoa(WEXITSTATUS(status)));
 	else
-		updateenv(env, "?", ft_itoa(WTERMSIG(status) + 128));
-	signal(SIGINT, hundlesignal);
+		nmb = status;
 }
-extern	int nmb;
+
 
 
 int execute_buitin(t_exec *exec)

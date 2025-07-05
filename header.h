@@ -115,6 +115,6 @@ int					argvlen(char *argv[]);
 //sig
 
 
-void hundl_sigint();
+void hundl_sig();
 
 #endif

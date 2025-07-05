@@ -400,8 +400,8 @@ int	main(int argc, char *argv[], char *envp[])
 	signal(SIGQUIT, SIG_IGN);
 	while (1)
 	{
-		if (WTERMSIG(nmb) == SIGINT)
-			hundl_sigint();
+		if (WTERMSIG(nmb))
+			hundl_sig();
 		s = readline("$ ");
 		if (!s)
 		{
@@ -435,6 +435,7 @@ void	run_cmd_solo(t_cmd *ast)
 	if (run_builtin_parent(ast) != -1)
 		return ;
 	pid = fork();
+	signal(SIGINT, SIG_IGN);
 	if (pid == 0)
 	{
 		signal(SIGQUIT, SIG_DFL);
@@ -448,10 +449,13 @@ void	run_cmd_solo(t_cmd *ast)
 		nmb = status;
 }
 
-void hundl_sigint()
+void hundl_sig()
 {
-	updateenv(env, "?", ft_itoa(WTERMSIG(nmb) + 128));
 	printf("\n");
-	// signal(SIGINT, hundlesignal);
+	if (WTERMSIG(nmb) == SIGINT)
+		updateenv(env, "?", ft_itoa(1));
+	else
+		updateenv(env, "?", ft_itoa(WTERMSIG(nmb) + 128));
+	signal(SIGINT, hundlesignal);
 	nmb = 0;
 }
