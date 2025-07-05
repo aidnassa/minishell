@@ -111,4 +111,10 @@ char 				*ft_itoa(int nn);
 int					ft_isalnum(int c);
 int					ft_isalpha(int c);
 int					argvlen(char *argv[]);
+
+//sig
+
+
+void hundl_sigint();
+
 #endif

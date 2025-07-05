@@ -386,7 +386,7 @@ t_cmd	*parseline(char *s)
 	tree = getcmd(&s, pe);
 	return (tree);
 }
-
+int nmb = 0;
 int	main(int argc, char *argv[], char *envp[])
 {
 	char	*s;
@@ -400,6 +400,8 @@ int	main(int argc, char *argv[], char *envp[])
 	signal(SIGQUIT, SIG_IGN);
 	while (1)
 	{
+		if (WTERMSIG(nmb) == SIGINT)
+			hundl_sigint();
 		s = readline("$ ");
 		if (!s)
 		{
@@ -425,7 +427,7 @@ int	main(int argc, char *argv[], char *envp[])
 	}
 	return (0);
 }
-
+// extern int singl;
 void	run_cmd_solo(t_cmd *ast)
 {
 	int		status;
@@ -435,6 +437,7 @@ void	run_cmd_solo(t_cmd *ast)
 	pid = fork();
 	if (pid == 0)
 	{
+		signal(SIGQUIT, SIG_DFL);
 		signal(SIGINT, SIG_DFL);
 		run_cmd(ast);
 	}
@@ -442,5 +445,13 @@ void	run_cmd_solo(t_cmd *ast)
 	if(WIFEXITED(status))
 		updateenv(env, NULL, "?", ft_itoa(WEXITSTATUS(status)));
 	else
-		updateenv(env, NULL, "?", ft_itoa(WTERMSIG(status) + 128));
+		nmb = status;
+}
+
+void hundl_sigint()
+{
+	updateenv(env, NULL, "?", ft_itoa(WTERMSIG(nmb) + 128));
+	printf("\n");
+	// signal(SIGINT, hundlesignal);
+	nmb = 0;
 }

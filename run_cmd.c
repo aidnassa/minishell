@@ -42,6 +42,7 @@ void run_right(t_cmd *ast)
 	pid1 = fork();
 	if (pid1 == 0)
 	{
+		signal(SIGQUIT, SIG_DFL);
 		signal(SIGINT, SIG_DFL);
 		dup2(pipefd[1], 1);
 		close(pipefd[0]);
@@ -51,6 +52,7 @@ void run_right(t_cmd *ast)
     pid2 = fork();
     if (pid2 == 0)
     {
+		signal(SIGQUIT, SIG_DFL);
 		signal(SIGINT, SIG_DFL);
         dup2(pipefd[0], 0);
         close(pipefd[1]);
@@ -83,6 +85,7 @@ void	run_pipe(t_cmd *ast)
 	if (pid1 == 0)
 	{
 		signal(SIGINT, SIG_DFL);
+		signal(SIGQUIT, SIG_DFL);
 		dup2(pipefd[1], 1);
 		close(pipefd[0]);
 		close(pipefd[1]);
@@ -91,6 +94,7 @@ void	run_pipe(t_cmd *ast)
     pid2 = fork();
     if (pid2 == 0)
     {
+		signal(SIGQUIT, SIG_DFL);
 		signal(SIGINT, SIG_DFL);
         dup2(pipefd[0], 0);
         close(pipefd[1]);
@@ -108,6 +112,8 @@ void	run_pipe(t_cmd *ast)
 		updateenv(env, NULL, "?", ft_itoa(WTERMSIG(status) + 128));
 	signal(SIGINT, hundlesignal);
 }
+extern	int nmb;
+
 
 int execute_buitin(t_exec *exec)
 {
