@@ -202,6 +202,7 @@ int	updateenv(t_env *env, char *name, char *value)
 		}
 		tmp = tmp->next;
 	}
+	appendenv(&env, newenv(name, value));
 	return (1);
 }
 
