@@ -1,4 +1,0 @@
-TODO LIST:
-
-- when type cntr+c give the prompt and update the exit status to '1'
-- redirection: check status of file befor opening it and print errors accordinly, and exit 
