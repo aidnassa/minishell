@@ -386,7 +386,7 @@ t_cmd	*parseline(char *s)
 	tree = getcmd(&s, pe);
 	return (tree);
 }
-int nmb = 0;
+
 int	main(int argc, char *argv[], char *envp[])
 {
 	char	*s;
@@ -428,12 +428,12 @@ int	main(int argc, char *argv[], char *envp[])
 	}
 	return (0);
 }
-// extern int singl;
 void	run_cmd_solo(t_cmd *ast)
 {
 	int		status;
 	pid_t	pid;
 	struct  termios st;
+
 	tcgetattr(0,&st);
 	if (run_builtin_parent(ast) != -1)
 		return ;

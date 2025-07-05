@@ -25,31 +25,6 @@ static char	*ft_strdup(char *p, char *pe)
 	return (s);
 }
 
-static char	*ft_strjoin(char *s1, char *s2)
-{
-	char	*str;
-	size_t	l_s1;
-	size_t	l_s2;
-	size_t	i;
-
-	i = 0;
-	if (!s1)
-		s1 = strdup("");
-	if (!s2)
-		s2 = strdup("");
-	l_s1 = strlen(s1);
-	l_s2 = strlen(s2);
-	str = malloc(l_s1 + l_s2 + 1);
-	if (!str)
-		return (NULL);
-	while (*s1)
-		str[i++] = (char)*s1++;
-	while (*s2)
-		str[l_s1++] = (char)*s2++;
-	str[l_s1] = '\0';
-	return (str);
-}
-
 t_env	*newenv(char *name, char *value)
 {
 	t_env	*env;
@@ -132,18 +107,6 @@ t_env	*preenv(char *envp[])
 	return (env);
 }
 
-int		env_len(t_env *env)
-{
-	int	len;
-
-	len = 0;
-	while (env)
-	{
-		len++;
-		env = env->next;
-	}
-	return (len);
-}
 int	envlen(t_env *env)
 {
 	int		len;
@@ -179,8 +142,8 @@ char	**env_to_arr(t_env *env)
 		arr[i] = strdup(tmp->name);
 		if (tmp->value)
 		{
-			arr[i] = ft_strjoin(arr[i], "=");
-			arr[i] = ft_strjoin(arr[i], tmp->value);
+			arr[i] = ft_strjoin(arr[i], strdup("="));
+			arr[i] = ft_strjoin(arr[i], strdup(tmp->value));
 		}
 		tmp = tmp->next;
 	}
@@ -296,7 +259,7 @@ char   *expendenv(t_env *env, char *argv)
        if (!argv || *argv == 0)
                return argv;
        tmp = argv;
-       str = ft_strdup("", "");
+       str = strdup("");
 	   char *tmp2 = tmp;
        while (*tmp)
        {
@@ -307,10 +270,15 @@ char   *expendenv(t_env *env, char *argv)
                        char yes = yesno(tmp2, se);
                        sse = se;
                        tmp = ++se;
+					   if (*se && *se >= '0' && *se <= '9')
+					   {
+							tmp++;
+							continue;
+					   }
                        while (*tmp && (ft_isalpha(*tmp) || *tmp == '_'))
 						    tmp++;
                        ee = tmp;
-					   if (se == tmp)
+					   if (se == tmp && (*tmp == '\0'|| *tmp == '$'))
 							str = ft_strjoin(str, strdup("$"));
 					   else if (yes == '\'' && yes != '?')
 					   		str = ft_strjoin(str, ft_strdup(sse, ee));

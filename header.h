@@ -23,6 +23,7 @@
 # define ERRPERM ": Permission denied\n"
 # define ERRCMD ": command not found\n"
 
+int nmb;
 typedef enum e_type
 {
 	EXEC = 100,
@@ -112,6 +113,7 @@ int					ft_isalnum(int c);
 int					ft_isalpha(int c);
 int					argvlen(char *argv[]);
 void 				free_arg(char **str);
+char				*ft_strjoin(char *s1, char *s2);
 
 //sig
 void hundl_sig();

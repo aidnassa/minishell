@@ -1,8 +1,5 @@
 #include "header.h"
 
-extern	int nmb;
-char	*str_cat(char *dst, char *src);
-
 void	run_cmd(t_cmd *ast)
 {
 	if (!ast)
@@ -225,11 +222,13 @@ void	run_exec(t_cmd *ast)
 }
 void free_arg(char **str)
 {
-	while (*str)
-	{
-		free(*str);
-		str++;
-	}
+	int	i;
+
+	i = -1;
+	if (!str || !*str)
+		return ;
+	while (str[++i])
+		free(str[i]);
 	free(str);
 }
 
@@ -238,54 +237,29 @@ char	*get_path(char *str)
 	char		*path;
 	char		**paths;
 	int			i;
-	int			flag;
-	char		*rtn;
 	struct stat	st;
 
-	i = 0;
+	i = -1;
 	if (str && *str == 0)
 		return (strdup(str));
 	path = getenvvalue(env, strdup("PATH"));
-	paths = ft_split(path, ':');
-	while (paths[i])
+	paths = ft_splitv2(path, ':');
+	free(path);
+	while (paths[++i])
 	{
-		rtn = str_cat(paths[i], "/");
-		rtn = str_cat(rtn, str);
-		flag = stat(rtn, &st);
-		if (flag == 0 && (st.st_mode & S_IXUSR))
-			return (rtn);
-		free(rtn);
-		i++;
+		path = ft_strjoin(strdup(paths[i]), strdup("/"));
+		path = ft_strjoin(path, strdup(str));
+		if (!stat(path, &st) && (st.st_mode & S_IXUSR))
+		{
+			free_arg(paths);
+			return (path);
+		}
+		free(path);
 	}
 	free_arg(paths);
 	return (strdup(str));
 }
 
-char	*str_cat(char *dst, char *src)
-{
-	char	*rtn;
-	int		len;
-	int		i;
-	int		j;
-
-	if (!dst || !src)
-		return (NULL);
-	len = strlen(dst) + strlen(src);
-	rtn = malloc(len + 1);
-	if (!rtn)
-		return (NULL);
-	i = 0;
-	while (dst[i])
-	{
-		rtn[i] = dst[i];
-		i++;
-	}
-	j = 0;
-	while (src[j])
-		rtn[i++] = src[j++];
-	rtn[i] = '\0';
-	return (rtn);
-}
 char 	*chek_file(char *path, char *p, char *ep)
 {
 	struct stat st;
@@ -382,7 +356,7 @@ t_cmd	*buildheredoc(t_cmd *cmd, char *s, char *e, int oflag)
 	struct termios	tr;
 
 	str2 = ft_strdup(s, e);
-	path = str_cat("/tmp/filered", ft_itoa(cnt));
+	path = ft_strjoin(strdup("/tmp/filered"), ft_itoa(cnt));
 	cnt++;
 	fd = open(path, oflag, 0644);
 	fd2 = open(path, oflag, 0644);
