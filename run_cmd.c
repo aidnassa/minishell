@@ -220,7 +220,7 @@ void	run_exec(t_cmd *ast)
 		path = get_path(exec->argv[0]);
 	free(exec->argv[0]);
 	exec->argv[0] = path;
-	execve(path, exec->argv, NULL);// env_to_arr(env));
+	execve(path, exec->argv, env_to_arr(env));
 	error_cmd(path);
 }
 
@@ -231,7 +231,7 @@ char	*get_path(char *str)
 	int			i;
 	int			flag;
 	char		*rtn;
-	struct stat	fileStat;
+	struct stat	st;
 
 	i = 0;
 	if (str && *str == 0)
@@ -242,8 +242,8 @@ char	*get_path(char *str)
 	{
 		rtn = str_cat(paths[i], "/");
 		rtn = str_cat(rtn, str);
-		flag = stat(rtn, &fileStat);
-		if (flag == 0)
+		flag = stat(rtn, &st);
+		if (flag == 0 && (st.st_mode & S_IXUSR))
 			return (rtn);
 		free(rtn);
 		i++;
