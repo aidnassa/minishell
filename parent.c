@@ -34,7 +34,7 @@ static int	run_exec_b(t_cmd *ast)
 	if (!exec->argv[0])
 		return (-1);
 	status = execute_builtin(exec);
-    updateenv(env, NULL, "?", ft_itoa(status % 256));
+    updateenv(env, "?", ft_itoa(status % 256));
     return (status);
 }
 static void	run_red_b(t_cmd *ast)

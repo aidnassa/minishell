@@ -97,7 +97,7 @@ int	cdcmd(char *argv[])
 	}
 	oldpwd = getenvvalue(env, strdup("PWD"));
 	getcwd(pwd, PATH_MAX);
-	updateenv(env, NULL, "OLDPWD", oldpwd);
-	updateenv(env, NULL, "PWD", strdup(pwd));
+	updateenv(env, "OLDPWD", oldpwd);
+	updateenv(env, "PWD", strdup(pwd));
 	return (0);
 }

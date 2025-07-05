@@ -187,22 +187,11 @@ char	**env_to_arr(t_env *env)
 	arr[len] = NULL;
 	return (arr);
 }
-int	updateenv(t_env *env, t_env *new, char *name, char *value)
+int	updateenv(t_env *env, char *name, char *value)
 {
 	t_env	*tmp;
 
 	tmp = env;
-	while (tmp)
-	{
-		if (!strcmp(tmp->name, name))
-		{
-			free(tmp->value);
-			tmp->value = value;
-			return (0);
-		}
-		tmp = tmp->next;
-	}
-	tmp = new;
 	while (tmp)
 	{
 		if (!strcmp(tmp->name, name))

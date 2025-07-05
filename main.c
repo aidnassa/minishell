@@ -146,7 +146,7 @@ t_cmd	*parseredir(t_cmd *cmd, char **pb, char *pe)
 		if (gettoken(pb, pe, &s, &e) != 'x')
 		{
 			ft_putstr_fd("syntax error\n", 2);
-			updateenv(env, NULL, "?", ft_itoa(258));
+			updateenv(env, "?", ft_itoa(258));
 			return (0);
 		}
 		if (tkn == '<')
@@ -250,7 +250,7 @@ t_cmd	*parsepipe(char **pb, char *ep)
 		if (**pb == 0 || **pb == '|' || (cmd->type != EXEC && cmd->type != REDIR) || (cmd->type == EXEC && (*(t_exec *)cmd).argv[0] == 0))// (*(t_exec *)cmd).argv[0] == 0)
 		{
 			ft_putstr_fd("syntax error near unexpected token `|'\n", 2);
-			updateenv(env, NULL, "?", ft_itoa(258));
+			updateenv(env, "?", ft_itoa(258));
 			return (NULL);
 		}
 		cmd = buildpipe(cmd, parsepipe(pb, ep));
@@ -443,14 +443,14 @@ void	run_cmd_solo(t_cmd *ast)
 	}
 	waitpid(pid, &status, 0);
 	if(WIFEXITED(status))
-		updateenv(env, NULL, "?", ft_itoa(WEXITSTATUS(status)));
+		updateenv(env, "?", ft_itoa(WEXITSTATUS(status)));
 	else
 		nmb = status;
 }
 
 void hundl_sigint()
 {
-	updateenv(env, NULL, "?", ft_itoa(WTERMSIG(nmb) + 128));
+	updateenv(env, "?", ft_itoa(WTERMSIG(nmb) + 128));
 	printf("\n");
 	// signal(SIGINT, hundlesignal);
 	nmb = 0;

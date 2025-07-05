@@ -107,9 +107,9 @@ void	run_pipe(t_cmd *ast)
     waitpid(pid1, &status, 0);
     waitpid(pid2, &status, 0);
 	if(WIFEXITED(status))
-		updateenv(env, NULL, "?", ft_itoa(WEXITSTATUS(status)));
+		updateenv(env, "?", ft_itoa(WEXITSTATUS(status)));
 	else
-		updateenv(env, NULL, "?", ft_itoa(WTERMSIG(status) + 128));
+		updateenv(env, "?", ft_itoa(WTERMSIG(status) + 128));
 	signal(SIGINT, hundlesignal);
 }
 extern	int nmb;
@@ -413,7 +413,7 @@ t_cmd	*buildheredoc(t_cmd *cmd, char *s, char *e, int oflag)
 	{
 		if (WTERMSIG(status) == SIGINT)
 			write(1,"\n", 1);
-		updateenv(env, NULL, "?", ft_itoa(1));
+		updateenv(env, "?", ft_itoa(1));
 		close(fd2);
 		return(NULL);
 	}
@@ -440,7 +440,7 @@ void	hundlesignal(int sig)
 {
 	if (sig == SIGINT)
 	{
-		updateenv(env, NULL, "?", ft_itoa(1));
+		updateenv(env, "?", ft_itoa(1));
 		write(1, "\n", 1);
 		rl_on_new_line();
 		rl_replace_line("", 0);
