@@ -203,17 +203,17 @@ void	run_exec(t_cmd *ast)
 	t_exec	*exec;
 
 	exec = (t_exec *)ast;
-	if (!exec || !exec->argv|| !(exec->argv[0]))
+	if (!exec || !exec->argv)
 		exit(0);
 	status = execute_buitin(exec);
 	if (status != -1)
 		exit(status);
-	if (strchr(exec->argv[0], '/') || exec->argv[0][0] == '.')
+	if (strchr(exec->argv[0], '/') || (exec->argv[0][0] == '.'))
 		path = strdup(exec->argv[0]);
 	else
 		path = get_path(exec->argv[0]);
-	if (path && *path == '\0')
-		exit(0);
+	free(exec->argv[0]);
+	exec->argv[0] = path;
 	execve(path, exec->argv, NULL);// env_to_arr(env));
 	error_cmd(path);
 }
@@ -228,6 +228,8 @@ char	*get_path(char *str)
 	struct stat	fileStat;
 
 	i = 0;
+	if (str && *str == 0)
+		return (str);
 	path = getenvvalue(env, strdup("PATH"));
 	paths = ft_split(path, ':');
 	while (paths[i])
@@ -240,7 +242,7 @@ char	*get_path(char *str)
 		free(rtn);
 		i++;
 	}
-	return (str);
+	return (strdup(str));
 }
 
 char	*str_cat(char *dst, char *src)
