@@ -223,6 +223,15 @@ void	run_exec(t_cmd *ast)
 	execve(path, exec->argv, env_to_arr(env));
 	error_cmd(path);
 }
+void free_arg(char **str)
+{
+	while (*str)
+	{
+		free(*str);
+		str++;
+	}
+	free(str);
+}
 
 char	*get_path(char *str)
 {
@@ -248,6 +257,7 @@ char	*get_path(char *str)
 		free(rtn);
 		i++;
 	}
+	free_arg(paths);
 	return (strdup(str));
 }
 
@@ -347,6 +357,7 @@ void	run_red(t_cmd *ast)
 	close(fd);
 	run_cmd(red->cmd);
 	dup2(old_fd, red->fd);
+	close(old_fd);
 }
 
 
@@ -383,6 +394,7 @@ t_cmd	*buildheredoc(t_cmd *cmd, char *s, char *e, int oflag)
 	fd = open(path, oflag, 0644);
 	fd2 = open(path, oflag, 0644);
 	unlink(path);
+	free(path);
 	tcgetattr(0, &tr);
 	pid = fork();
 	printf("[%s]\n", str2);
@@ -407,6 +419,7 @@ t_cmd	*buildheredoc(t_cmd *cmd, char *s, char *e, int oflag)
 	signal(SIGINT, SIG_IGN);
 	waitpid(pid, &status, 0);
 	tcsetattr(0, TCSANOW, &tr);
+	free(str2);
 	close(fd);
 	signal(SIGINT, hundlesignal);
 	if (WIFSIGNALED(status))	
@@ -448,3 +461,5 @@ void	hundlesignal(int sig)
 
 	}
 }
+
+
