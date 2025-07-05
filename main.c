@@ -22,18 +22,6 @@ size_t	ft_strlen(char *s)
 		len++;
 	return (len);
 }
-static char    *ft_strdup(char *p, char *pe)
-{
-       size_t  n;
-       char    *s;
-
-       n = (pe - p) + 1;
-       s = malloc(n);
-       if (!s)
-               return (NULL);
-       strlcpy(s, p, n);
-       return (s);
-}
 
 int	gettoken(char **ps, char *pe, char **start, char **end)
 {

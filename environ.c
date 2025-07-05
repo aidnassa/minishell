@@ -3,27 +3,15 @@
 /*                                                        :::      ::::::::   */
 /*   environ.c                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: aidnassa <aidnassa@student.1337.ma>        +#+  +:+       +#+        */
+/*   By: aqrafi <aqrafi@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/11 13:27:10 by aidnassa          #+#    #+#             */
-/*   Updated: 2025/06/22 10:58:31 by aidnassa         ###   ########.fr       */
+/*   Updated: 2025/07/05 22:47:28 by aqrafi           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "header.h"
 
-static char	*ft_strdup(char *p, char *pe)
-{
-	size_t	n;
-	char	*s;
-
-	n = (pe - p) + 1;
-	s = malloc(n);
-	if (!s)
-		return (NULL);
-	strlcpy(s, p, n);
-	return (s);
-}
 
 t_env	*newenv(char *name, char *value)
 {

@@ -114,11 +114,13 @@ int					ft_isalpha(int c);
 int					argvlen(char *argv[]);
 void 				free_arg(char **str);
 char				*ft_strjoin(char *s1, char *s2);
+char	*ft_strdup(char *p, char *pe);
 
 //sig
 void hundl_sig();
 
 // ERROR
 void red_error(int fd, char *str);
+char  *file_error(char *path);
 
 #endif
