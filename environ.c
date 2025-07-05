@@ -144,22 +144,37 @@ int		env_len(t_env *env)
 	}
 	return (len);
 }
-char	**env_to_arr(t_env *envv)
+int	envlen(t_env *env)
 {
 	int		len;
-	int		i;
-	char	**arr;
-	t_env	*tmp;
+	t_env *tmp;
 
-	i = 0;
-	tmp = envv;
-	if (tmp)
-		tmp = tmp->next;
-	len = env_len(tmp);
-	if (!len)
-		return (NULL);
-	arr = malloc(sizeof(char *) * len);
+	len = 0;
+	if (!env)
+		return (len);
+	tmp = env->next;
 	while (tmp)
+	{	
+		len++;
+		tmp = tmp->next;
+	}
+	return (len);
+}
+
+char	**env_to_arr(t_env *env)
+{
+	int	len;
+	int	i;
+	char **arr;
+	t_env *tmp;
+
+	if (!env)
+		return (NULL);
+	i = -1;
+	len = envlen(env);
+	tmp = env->next;;
+	arr = malloc(sizeof(char *) * (len + 1));
+	while (++i < len)
 	{
 		arr[i] = strdup(tmp->name);
 		if (tmp->value)
@@ -168,8 +183,8 @@ char	**env_to_arr(t_env *envv)
 			arr[i] = ft_strjoin(arr[i], tmp->value);
 		}
 		tmp = tmp->next;
-		i++;
 	}
+	arr[len] = NULL;
 	return (arr);
 }
 int	updateenv(t_env *env, t_env *new, char *name, char *value)
@@ -432,8 +447,8 @@ int	_unsetenv(char *argv[], t_env **env)
 
 	i = 0;
 	err = 0;
-	while (argv[++i])
-		argv[i] = expendenv(*env, argv[i]);
+	while (argv[++i]) // wtf
+		argv[i] = expendenv(*env, argv[i]); //wtf
 	i = 0;
 	while (argv[++i])
 	{
