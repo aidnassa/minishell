@@ -434,6 +434,7 @@ void	run_cmd_solo(t_cmd *ast)
 	int		status;
 	pid_t	pid;
 	struct  termios st;
+
 	tcgetattr(0,&st);
 	if (run_builtin_parent(ast) != -1)
 		return ;

@@ -132,18 +132,6 @@ t_env	*preenv(char *envp[])
 	return (env);
 }
 
-int		env_len(t_env *env)
-{
-	int	len;
-
-	len = 0;
-	while (env)
-	{
-		len++;
-		env = env->next;
-	}
-	return (len);
-}
 int	envlen(t_env *env)
 {
 	int		len;
@@ -307,10 +295,15 @@ char   *expendenv(t_env *env, char *argv)
                        char yes = yesno(tmp2, se);
                        sse = se;
                        tmp = ++se;
+					   if (*se && *se >= '0' && *se <= '9')
+					   {
+							tmp++;
+							continue;
+					   }
                        while (*tmp && (ft_isalpha(*tmp) || *tmp == '_'))
 						    tmp++;
                        ee = tmp;
-					   if (se == tmp)
+					   if (se == tmp && (*tmp == '\0'|| *tmp == '$'))
 							str = ft_strjoin(str, strdup("$"));
 					   else if (yes == '\'' && yes != '?')
 					   		str = ft_strjoin(str, ft_strdup(sse, ee));
