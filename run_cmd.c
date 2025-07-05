@@ -203,8 +203,7 @@ void	run_exec(t_cmd *ast)
 	t_exec	*exec;
 
 	exec = (t_exec *)ast;
-	//printf("argv[0]: [%s]\n", exec->argv[0]);
-	if (!exec || !(exec->argv[0]))
+	if (!exec || !exec->argv|| !(exec->argv[0]))
 		exit(0);
 	status = execute_buitin(exec);
 	if (status != -1)
@@ -213,7 +212,6 @@ void	run_exec(t_cmd *ast)
 		path = strdup(exec->argv[0]);
 	else
 		path = get_path(exec->argv[0]);
-	//printf("path: [%s]", path);
 	if (path && *path == '\0')
 		exit(0);
 	execve(path, exec->argv, NULL);// env_to_arr(env));

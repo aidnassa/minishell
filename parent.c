@@ -76,7 +76,7 @@ static void	run_cmd_b(t_cmd *ast)
 int isbuiltin(t_cmd *ast)
 {
     int     bi;
-    char    *cmd;
+    char    *argv;
     t_exec  *exec;
     t_redir *redir;
 
@@ -87,10 +87,10 @@ int isbuiltin(t_cmd *ast)
         ast = redir->cmd;
     }
     exec = (t_exec *)ast;
-    cmd = exec->argv[0];
-    if (!cmd)
-        return (bi);
-    if (!strcmp(cmd, "pwd") || !strcmp(cmd, "echo") || !strcmp(cmd, "cd") || !strcmp(cmd, "env") || !strcmp(cmd, "export") || !strcmp(cmd, "exit") || !strcmp(cmd, "unset"))
+	if (!exec || !exec->argv)
+		return (bi);
+    argv = exec->argv[0];
+    if (!strcmp(argv, "pwd") || !strcmp(argv, "echo") || !strcmp(argv, "cd") || !strcmp(argv, "env") || !strcmp(argv, "export") || !strcmp(argv, "exit") || !strcmp(argv, "unset"))
         bi = 1;
     return (bi);
 }

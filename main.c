@@ -227,7 +227,7 @@ t_cmd	*parseexec(char **pb, char *ep)
 			char **s = ft_splitv2(s2, ' ');
 			int i = -1;
 			while (s[++i])
-				append_argv(cmd->argv, s[i]);
+				cmd->argv = append_argv(cmd->argv, s[i]);
 		}
 		else
 			cmd->argv = append_argv(cmd->argv, normilize(s2, s2 + strlen(s2)));
