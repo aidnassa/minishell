@@ -433,8 +433,11 @@ void	run_cmd_solo(t_cmd *ast)
 {
 	int		status;
 	pid_t	pid;
+	struct  termios st;
+	tcgetattr(0,&st);
 	if (run_builtin_parent(ast) != -1)
 		return ;
+	
 	pid = fork();
 	signal(SIGINT, SIG_IGN);
 	if (pid == 0)
@@ -444,6 +447,7 @@ void	run_cmd_solo(t_cmd *ast)
 		run_cmd(ast);
 	}
 	waitpid(pid, &status, 0);
+	tcsetattr(0,0,&st);
 	if(WIFEXITED(status))
 		updateenv(env, "?", ft_itoa(WEXITSTATUS(status)));
 	else
