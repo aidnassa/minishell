@@ -116,4 +116,7 @@ void 				free_arg(char **str);
 //sig
 void hundl_sig();
 
+// ERROR
+void red_error(int fd, char *str);
+
 #endif

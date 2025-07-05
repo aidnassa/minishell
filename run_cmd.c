@@ -344,16 +344,9 @@ void	run_red(t_cmd *ast)
 	}
 	old_fd = dup(red->fd);
 	if (fd == -1)
-	{
-		perror("open");
-		exit(1);
-	}
+		red_error(fd, "open");
 	if (dup2(fd, red->fd) == -1)
-	{
-		close(fd);
-		perror("dup2");
-		exit(1);
-	}
+		red_error(fd, "");
 	close(fd);
 	run_cmd(red->cmd);
 	dup2(old_fd, red->fd);
