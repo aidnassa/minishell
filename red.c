@@ -62,7 +62,6 @@ t_cmd	*buildheredoc(t_cmd *cmd, char *s, char *e, int oflag)
 	free(path);
 	tcgetattr(0, &tr);
 	pid = fork();
-	printf("[%s]\n", str2);
 	if (pid == 0)
 	{
 		signal(SIGINT, SIG_DFL);
@@ -78,7 +77,6 @@ t_cmd	*buildheredoc(t_cmd *cmd, char *s, char *e, int oflag)
 			str = readline(">");
 			if (!str || !str_cmp(str, str2))
 			{
-				// printf("\033[A");
 				free(str);
 				break ;
 			}
