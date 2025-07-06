@@ -10,15 +10,15 @@ static int execute_builtin(t_exec *exec)
 	if (!strcmp(exec->argv[0], "echo"))
 		status = echocmd(exec->argv);
 	else if (!strcmp(exec->argv[0], "export"))
-		status = exportcmd(exec->argv, env);
+		status = exportcmd(exec->env, exec->argv);
 	else if (!strcmp(exec->argv[0], "unset"))
-		status = unsetcmd(exec->argv, &env);
+		status = unsetcmd(&exec->env, exec->argv);
 	else if (!strcmp(exec->argv[0], "env"))
-		status = envcmd(env);
+		status = envcmd(exec->env);
 	else if (!strcmp(exec->argv[0], "exit"))
 		status = exitcmd(exec->argv);
 	else if (!strcmp(exec->argv[0], "cd"))
-		status = cdcmd(exec->argv);
+		status = cdcmd(exec->env, exec->argv);
 	else if (!strcmp(exec->argv[0], "pwd"))
 		status = pwdcmd();
 	return (status);
@@ -34,7 +34,7 @@ static int	run_exec_b(t_cmd *ast)
 	if (!exec->argv[0])
 		return (-1);
 	status = execute_builtin(exec);
-    updateenv(env, "?", ft_itoa(status % 256));
+    updateenv(exec->env, "?", ft_itoa(status % 256));
     return (status);
 }
 static void	run_red_b(t_cmd *ast)

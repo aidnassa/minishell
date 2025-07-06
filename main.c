@@ -85,17 +85,18 @@ int	gettoken(char **ps, char *pe, char **start, char **end)
 	return (r);
 }
 
-t_cmd	*buildexec(void)
+t_cmd	*buildexec(t_env *env)
 {
 	t_exec	*cmd;
 
 	cmd = malloc(sizeof(t_exec));
 	memset(cmd, 0, sizeof(t_exec)); // be carfull in this line;
 	cmd->type = EXEC;
+	cmd->env = env;
 	return ((t_cmd *)cmd);
 }
 
-t_cmd	*buildpipe(t_cmd *left, t_cmd *right)
+t_cmd	*buildpipe(t_env *env, t_cmd *left, t_cmd *right)
 {
 	t_pipe	*cmd;
 
@@ -103,6 +104,7 @@ t_cmd	*buildpipe(t_cmd *left, t_cmd *right)
 	cmd->type = PIPE;
 	cmd->left = left;
 	cmd->right = right;
+	cmd->env = env;
 	return ((t_cmd *)cmd);
 }
 
@@ -117,18 +119,17 @@ t_cmd	*buildredir(t_cmd *cmd, char *f, char *ef, int oflag, int fd)
 	rcmd->ef = ef;
 	rcmd->oflag = oflag;
 	rcmd->fd = fd;
+	rcmd->env = cmd->env;
 	return ((t_cmd *)rcmd);
 }
 
-t_cmd	*parseredir(t_cmd *cmd, char **pb, char *pe)
+t_cmd	*parseredir(t_env *env, t_cmd *cmd, char **pb, char *pe)
 {
 	int		tkn;
 	char	*s;
 	char	*e;
 
-	if (!cmd)
-		return (NULL);
-	while (peek(pb, pe, "<>"))
+	while (cmd && peek(pb, pe, "<>"))
 	{
 		tkn = gettoken(pb, pe, 0, 0);
 		if (gettoken(pb, pe, &s, &e) != 'x')
@@ -145,8 +146,6 @@ t_cmd	*parseredir(t_cmd *cmd, char **pb, char *pe)
 			cmd = buildredir(cmd, s, e, O_WRONLY | O_CREAT | O_APPEND, 1);
 		else if (tkn == '-')
 			cmd = buildheredoc(cmd, s, e, O_CREAT | O_RDWR);
-		if (!cmd)
-			return (NULL);
 	}
 	return (cmd);
 }
@@ -182,7 +181,7 @@ char	**append_argv(char **argv, char *arg)
 	free(argv);
 	return (tmp);
 }
-t_cmd	*parseexec(char **pb, char *ep)
+t_cmd	*parseexec(t_env *env, char **pb, char *ep)
 {
 	int		tkn;
 	int		idx;
@@ -192,9 +191,9 @@ t_cmd	*parseexec(char **pb, char *ep)
 	t_exec	*cmd;
 
 	idx = 0;
-	rcmd = buildexec();
+	rcmd = buildexec(env);
 	cmd = (t_exec *)rcmd;
-	rcmd = parseredir(rcmd, pb, ep);
+	rcmd = parseredir(env, rcmd, pb, ep);
 	if (!rcmd)
 		return (NULL);
 	while (!peek(pb, ep, "|"))
@@ -219,16 +218,16 @@ t_cmd	*parseexec(char **pb, char *ep)
 		}
 		else
 			cmd->argv = append_argv(cmd->argv, normilize(s2, s2 + strlen(s2)));
-		rcmd = parseredir(rcmd, pb, ep);
+		rcmd = parseredir(env, rcmd, pb, ep);
 	}
 	return (rcmd);
 }
 
-t_cmd	*parsepipe(char **pb, char *ep)
+t_cmd	*parsepipe(t_env *env, char **pb, char *ep)
 {
 	t_cmd	*cmd;
 
-	cmd = parseexec(pb, ep);
+	cmd = parseexec(env, pb, ep);
 	if (!cmd)
 		return (NULL);
 	if (peek(pb, ep, "|"))
@@ -240,7 +239,7 @@ t_cmd	*parsepipe(char **pb, char *ep)
 			updateenv(env, "?", ft_itoa(258));
 			return (NULL);
 		}
-		cmd = buildpipe(cmd, parsepipe(pb, ep));
+		cmd = buildpipe(env, cmd, parsepipe(env, pb, ep));
 	}
 	return (cmd);
 }
@@ -344,12 +343,12 @@ void	revredir(t_cmd **cmd)
 	}
 }
 
-t_cmd	*getcmd(char **pb, char *ep)
+t_cmd	*getcmd(t_env *env, char **pb, char *ep)
 {
 	t_pipe	*p;
 	t_cmd	*cmd;
 
-	cmd = parsepipe(pb, ep);
+	cmd = parsepipe(env, pb, ep);
 	if (!cmd || *pb != ep)
 		return (0); // error: line processing not completed. example: "ls | | |"
 	if (cmd->type == PIPE)
@@ -364,19 +363,20 @@ t_cmd	*getcmd(char **pb, char *ep)
 	return (cmd);
 }
 
-t_cmd	*parseline(char *s)
+t_cmd	*parseline(t_env *env, char *s)
 {
 	char	*pe;
 	t_cmd	*tree;
 
 	pe = s + ft_strlen(s);
-	tree = getcmd(&s, pe);
+	tree = getcmd(env, &s, pe);
 	return (tree);
 }
 
 int	main(int argc, char *argv[], char *envp[])
 {
 	char	*s;
+	t_env	*env;
 	t_cmd	*ast;
 
 	(void)argc;
@@ -389,7 +389,7 @@ int	main(int argc, char *argv[], char *envp[])
 	{
 		signal(SIGINT, hundlesignal);
 		if (WTERMSIG(nmb))
-			hundl_sig();
+			hundl_sig(env);
 		s = readline("$ ");
 		if (!s)
 		{
@@ -400,7 +400,7 @@ int	main(int argc, char *argv[], char *envp[])
 		else if (s[0] != 0)
 		{
 			add_history(s);
-			ast = parseline(s);
+			ast = parseline(env, s);
 			if (!ast)
 			{
 				free(s);
@@ -436,18 +436,23 @@ void	run_cmd_solo(t_cmd *ast)
 	waitpid(pid, &status, 0);
 	tcsetattr(0,0,&st);
 	if(WIFEXITED(status))
-		updateenv(env, "?", ft_itoa(WEXITSTATUS(status)));
+		updateenv(ast->env, "?", ft_itoa(WEXITSTATUS(status)));
 	else
 		nmb = status;
 }
 
-void hundl_sig()
+void hundl_sig(t_env *env)
 {
-	signal(SIGKILL, SIG_IGN);
-	printf("\n");
-	if (WTERMSIG(nmb) == SIGINT)
+	if (nmb == 500)
 		updateenv(env, "?", ft_itoa(1));
 	else
-		updateenv(env, "?", ft_itoa(WTERMSIG(nmb) + 128));
+	{
+		signal(SIGKILL, SIG_IGN);
+		printf("\n");
+		if (WTERMSIG(nmb) == SIGINT)
+			updateenv(env, "?", ft_itoa(1));
+		else
+			updateenv(env, "?", ft_itoa(WTERMSIG(nmb) + 128));
+	}
 	nmb = 0;
 }

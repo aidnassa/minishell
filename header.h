@@ -24,6 +24,15 @@
 # define ERRCMD ": command not found\n"
 
 int nmb;
+
+typedef struct s_env
+{
+	char			*name;
+	char			*value;
+	struct s_env	*next;
+}					t_env;
+
+
 typedef enum e_type
 {
 	EXEC = 100,
@@ -34,17 +43,20 @@ typedef enum e_type
 typedef struct s_cmd
 {
 	t_type			type;
+	t_env			*env;
 }					t_cmd;
 
 typedef struct s_exec
 {
 	t_type			type;
+	t_env			*env;
 	char			**argv;
 }					t_exec;
 
 typedef struct s_pipe
 {
 	t_type			type;
+	t_env			*env;
 	t_cmd			*left;
 	t_cmd			*right;
 }					t_pipe;
@@ -52,22 +64,13 @@ typedef struct s_pipe
 typedef struct s_redir
 {
 	t_type			type;
+	t_env			*env;
 	int				fd;
 	int				oflag;
 	char			*f;
 	char			*ef;
 	t_cmd			*cmd;
 }					t_redir;
-
-typedef struct s_env
-{
-	char			*name;
-	char			*value;
-	struct s_env	*next;
-}					t_env;
-
-// ! GOLBAL VARIABLE IS FROBIDDEN, BUT KEEP IT FOR SIMPLICITY
-t_env				*env;
 
 t_cmd				*buildredir(t_cmd *cmd, char *s, char *e, int oflag,
 						int fd);
@@ -77,7 +80,7 @@ void				run_exec(t_cmd *ast);
 char				*hundel_quotes(char ch, char c, char **s);
 char				**ft_split(char *s, char c);
 char				**ft_splitv2(const char *str, char c);
-char				*get_path(char *str);
+char				*get_path(t_env *env, char *str);
 void				run_pipe(t_cmd *ast);
 void				run_red(t_cmd *ast);
 t_cmd				*buildheredoc(t_cmd *cmd, char *s, char *e, int oflag);
@@ -99,17 +102,17 @@ char				*getenvvalue(t_env *env, char *name);
 int					updateenv(t_env *env, char *name, char *value);
 char				*expendenv(t_env *env, char *argv);
 char				**env_to_arr(t_env *env);
-void 				expand_herdoc(char *str, int fd);
+void 				expand_herdoc(t_env *env, char *str, int fd);
 
 
 // BUILT-IN
 int					pwdcmd();
-int					cdcmd(char *argv[]);
+int					cdcmd(t_env *env, char *argv[]);
 int					echocmd(char *argv[]);
 int					exitcmd(char *argv[]);
-int					exportcmd(char *argv[], t_env *env);
+int					exportcmd(t_env *env, char *argv[]);
 int					envcmd(t_env *env);
-int					unsetcmd(char *argv[], t_env **env);
+int					unsetcmd(t_env **env, char *argv[]);
 
 // UTILS
 char 				*ft_itoa(int nn);
@@ -120,10 +123,10 @@ void 				free_arg(char **str);
 char				*ft_strjoin(char *s1, char *s2);
 char				*ft_strdup(char *p, char *pe);
 void 				generate_file(int fd[2], int oflag);
-void				fill_herdoc(int *fd, char *path);
+void				fill_herdoc(t_env *env, int *fd, char *path);
 
 //sig
-void hundl_sig();
+void hundl_sig(t_env *env);
 
 // ERROR
 void red_error(int fd, char *str);
