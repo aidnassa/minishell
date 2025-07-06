@@ -234,8 +234,7 @@ t_cmd	*parsepipe(char **pb, char *ep)
 	if (peek(pb, ep, "|"))
 	{
 		gettoken(pb, ep, 0, 0);
-		// check if the left and right of PIPE have an EXEC;
-		if (**pb == 0 || **pb == '|' || (cmd->type != EXEC && cmd->type != REDIR) || (cmd->type == EXEC && (*(t_exec *)cmd).argv[0] == 0))// (*(t_exec *)cmd).argv[0] == 0)
+		if (!(**pb) || **pb == '|' || (cmd->type == EXEC && ((t_exec*)cmd)->argv == NULL))
 		{
 			ft_putstr_fd("syntax error near unexpected token `|'\n", 2);
 			updateenv(env, "?", ft_itoa(258));
@@ -361,7 +360,7 @@ t_cmd	*getcmd(char **pb, char *ep)
 	}
 	bordercmd(cmd);
 	revredir(&cmd);
-	// print(cmd);
+	//print(cmd);
 	return (cmd);
 }
 
