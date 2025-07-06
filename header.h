@@ -91,12 +91,16 @@ void				run_cmd_solo(t_cmd *ast);
 void 				run_right(t_cmd *ast);
 void				run_cmd2(t_cmd *ast);
 
+
+
 // ENVIREMENT
 t_env				*preenv(char *envp[]);
 char				*getenvvalue(t_env *env, char *name);
 int					updateenv(t_env *env, char *name, char *value);
 char				*expendenv(t_env *env, char *argv);
 char				**env_to_arr(t_env *env);
+void 				expand_herdoc(char *str, int fd);
+
 
 // BUILT-IN
 int					pwdcmd();
@@ -114,7 +118,9 @@ int					ft_isalpha(int c);
 int					argvlen(char *argv[]);
 void 				free_arg(char **str);
 char				*ft_strjoin(char *s1, char *s2);
-char	*ft_strdup(char *p, char *pe);
+char				*ft_strdup(char *p, char *pe);
+void 				generate_file(int fd[2], int oflag);
+void				fill_herdoc(int *fd, char *path);
 
 //sig
 void hundl_sig();

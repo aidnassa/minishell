@@ -42,71 +42,82 @@ void	run_red(t_cmd *ast)
 
 t_cmd	*buildheredoc(t_cmd *cmd, char *s, char *e, int oflag)
 {
-	char			*str;
 	char			*path;
-	static int		cnt;
-	char			*str2;
-	int				fd;
-	int				fd2;
+	int				fd[2];
 	int				status;
 	int				pid;
 	struct termios	tr;
 
-	cnt = 1;
-	str2 = ft_strdup(s, e);
-	path = ft_strjoin(strdup("/tmp/filered"), ft_itoa(cnt));
-	cnt++;
-	fd = open(path, oflag, 0644);
-	fd2 = open(path, oflag, 0644);
-	unlink(path);
-	free(path);
+	generate_file(fd, oflag);
+	path = ft_strdup(s, e);
 	tcgetattr(0, &tr);
 	pid = fork();
 	if (pid == 0)
-	{
-		signal(SIGINT, SIG_DFL);
-        int expend = 1;
-        if (strchr(str2, '\'') || strchr(str2, '"'))
-        {
-            // free old str2
-            str2 = normilize(str2, str2 + strlen(str2));
-            expend = 0;
-        }
-		while (1)
-		{
-			str = readline(">");
-			if (!str || !str_cmp(str, str2))
-			{
-				free(str);
-				break ;
-			}
-            if (!expend)
-			    write(fd, str, strlen(str));
-            else
-            {
-                char *exp = expendenv(env, str);
-                write(fd, exp, strlen(exp));
-                free(exp);
-            }
-			write(fd, "\n", 1);
-			free(str);
-		}
-		exit(0);
-	}
+		fill_herdoc(fd, path);
 	signal(SIGINT, SIG_IGN);
 	waitpid(pid, &status, 0);
 	tcsetattr(0, TCSANOW, &tr);
-	free(str2);
-	close(fd);
-	signal(SIGINT, hundlesignal);
+	free(path);
+	close(fd[0]);
 	if (WIFSIGNALED(status))
 	{
-		if (WTERMSIG(status) == SIGINT)
-			write(1, "\n", 1);
-		updateenv(env, "?", ft_itoa(1));
-		close(fd2);
-		return (NULL);
+		nmb = status;
+		close(fd[1]);
+		return ( NULL);
 	}
-	cmd = buildredir(cmd, NULL, NULL, oflag, fd2);
+	cmd = buildredir(cmd, NULL, NULL, oflag, fd[1]);
 	return (cmd);
+}
+
+void generate_file(int fd[2], int oflag)
+{
+	static int cnt = 1;
+	char *path;
+
+	path = ft_strjoin(strdup("/tmp/filered"), ft_itoa(cnt));
+	fd[0] = open(path, oflag, 0644);
+	fd[1] = open(path, oflag, 0644);
+	unlink(path);
+	free(path);
+	cnt ++;
+}
+
+void	fill_herdoc(int *fd, char *path)
+{
+	char *str;
+	char *tmp;
+	int expend;
+
+	expend = 1;
+	signal(SIGINT, SIG_DFL);
+	if (strchr(path, '\'') || strchr(path, '"'))
+	{
+		tmp = path;
+		path = normilize(path, path + strlen(path));
+		free(tmp);
+		expend = 0;
+	}
+	while (1)
+	{
+		str = readline(">");
+		if (!str || !str_cmp(str, path))
+			break;
+		if (!expend)
+			write(fd[0], str, strlen(str));
+		else
+			expand_herdoc(str, fd[0]);
+		write(fd[0], "\n", 1);
+		free(str);
+	}
+	free(str);
+	exit(0);
+}
+
+void expand_herdoc(char *str, int fd)
+{
+	char *exp;
+
+	exp = expendenv(env, str);
+	write(fd, exp, strlen(exp));
+	free(exp);
 }
