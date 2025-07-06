@@ -244,10 +244,12 @@ char   *expendenv(t_env *env, char *argv)
        char *sse;
        char *ee;
 
-       if (!argv || *argv == 0)
-               return argv;
+       if (!argv)
+	   		return (argv);
+		str = strdup("");
+	    if (*argv == 0)
+               return (str);
        tmp = argv;
-       str = strdup("");
 	   char *tmp2 = tmp;
        while (*tmp)
        {
