@@ -41,24 +41,23 @@ void	run_red(t_cmd *ast)
 	close(old_fd);
 }
 
-t_cmd	*buildheredoc(t_cmd *cmd, char *s, char *e, int oflag)
+t_cmd	*buildheredoc(t_cmd *cmd, char **path, int oflag)
 {
-	char			*path;
 	int				fd[2];
 	int				status;
 	int				pid;
 	struct termios	tr;
 
 	generate_file(fd, oflag);
-	path = ft_strdup(s, e);
 	tcgetattr(0, &tr);
 	pid = fork();
 	if (pid == 0)
-		fill_herdoc(cmd->env, fd, path);
+		fill_herdoc(cmd->env, fd, *path);
+	free(*path);
+	*path = NULL;
 	signal(SIGINT, SIG_IGN);
 	waitpid(pid, &status, 0);
 	tcsetattr(0, TCSANOW, &tr);
-	free(path);
 	close(fd[0]);
 	if (WIFSIGNALED(status))
 	{
@@ -66,8 +65,7 @@ t_cmd	*buildheredoc(t_cmd *cmd, char *s, char *e, int oflag)
 		close(fd[1]);
 		return ( NULL);
 	}
-	cmd = buildredir(cmd, NULL, oflag, fd[1]);
-	return (cmd);
+	return (buildredir(cmd, *path, oflag, fd[1]));
 }
 
 void generate_file(int fd[2], int oflag)
@@ -110,6 +108,7 @@ void	fill_herdoc(t_env *env, int *fd, char *path)
 		write(fd[0], "\n", 1);
 		free(str);
 	}
+	free(path);
 	free(str);
 	exit(0);
 }

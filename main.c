@@ -147,7 +147,7 @@ t_cmd	*parseredir(t_env *env, t_cmd *cmd, char **pb, char *pe)
 		else if (tkn == '+')
 			cmd = buildredir(cmd, fn, O_WRONLY | O_CREAT | O_APPEND, 1);
 		else if (tkn == '-')
-			cmd = buildheredoc(cmd, s, e, O_CREAT | O_RDWR);
+			cmd = buildheredoc(cmd, &fn, O_CREAT | O_RDWR);
 	}
 	return (cmd);
 }
@@ -213,18 +213,16 @@ t_cmd	*parseexec(t_env *env, char **pb, char *ep)
 		//if (idx != 0 && strcmp(cmd->argv[idx - 1], "export") != 0 && strcmp(s1, s2) != 0)
 		if (strcmp(s1, s2) != 0 && envonly(s1))
 		{
-			printf("%p\n", s2);
-			s2 = normilize(s2, s2 + strlen(s2));
-			printf("%p\n", s2);
-			char **s = ft_splitv2(s2, ' ');
+			char *s22 = normilize(s2, s2 + strlen(s2));
+			char **s = ft_splitv2(s22, ' ');
 			int i = -1;
 			while (s[++i])
 				cmd->argv = append_argv(cmd->argv, s[i]);
+			free(s22);
 		}
 		else
 			cmd->argv = append_argv(cmd->argv, normilize(s2, s2 + strlen(s2)));
 		rcmd = parseredir(env, rcmd, pb, ep);
-		printf("1%p\n", s2);
 		free(s1);
 		free(s2);
 	}
@@ -413,7 +411,7 @@ int	main(int argc, char *argv[], char *envp[])
 			clean_env(env);
 			exit(rt % 256);
 		}
-		else if (s[0] != 0)
+		else if (s[0])
 		{
 			add_history(s);
 			ast = parseline(env, s);

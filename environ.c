@@ -246,7 +246,7 @@ char   *expendenv(t_env *env, char *argv, int heredoc)
 
        if (!argv)
 	   		return (argv);
-		str = strdup("");
+		str = NULL;
 	    if (*argv == 0)
                return (str);
        tmp = argv;

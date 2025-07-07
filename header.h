@@ -82,7 +82,7 @@ char				**ft_splitv2(const char *str, char c);
 char				*get_path(t_env *env, char *str);
 void				run_pipe(t_cmd *ast);
 void				run_red(t_cmd *ast);
-t_cmd				*buildheredoc(t_cmd *cmd, char *s, char *e, int oflag);
+t_cmd				*buildheredoc(t_cmd *cmd, char **fn, int oflag);
 int					str_cmp(char *s1, char *s2);
 void				hundlesignal(int sig);
 char				*normilize(char *s, char *ep);
