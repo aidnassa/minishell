@@ -227,9 +227,7 @@ t_cmd	*parseexec(t_env *env, char **pb, char *ep)
 t_cmd	*parsepipe(t_env *env, char **pb, char *ep)
 {
 	t_cmd	*cmd;
-	t_cmd 	*right;
 
-	right = NULL;
 	cmd = parseexec(env, pb, ep);
 	if (!cmd)
 		return (NULL);
@@ -242,8 +240,7 @@ t_cmd	*parsepipe(t_env *env, char **pb, char *ep)
 			updateenv(env, "?", ft_itoa(258));
 			return (NULL);
 		}
-		right = parsepipe(env, pb, ep);
-		cmd = buildpipe(env, cmd, right);
+		cmd = buildpipe(env, cmd, parsepipe(env, pb, ep));
 	}
 	return (cmd);
 }
@@ -418,9 +415,9 @@ int	main(int argc, char *argv[], char *envp[])
 				run_cmd_solo(ast);
 			else
 				run_cmd(ast);
+			//printf("clean_cmd: [%p]\n", ast);
+			clean_cmd(ast);
 		}
-		//printf("clean_cmd: [%p]\n", ast);
-		clean_cmd(ast);
 		free(s);
 	}
 	return (0);
