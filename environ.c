@@ -236,7 +236,7 @@ char yesno(char *tmp, char *se)
        return (c);
 }
 
-char   *expendenv(t_env *env, char *argv)
+char   *expendenv(t_env *env, char *argv, int heredoc)
 {
        char *tmp;
        char *str;
@@ -270,7 +270,7 @@ char   *expendenv(t_env *env, char *argv)
                        ee = tmp;
 					   if (se == tmp && (*tmp == '\0'|| *tmp == '$'))
 							str = ft_strjoin(str, strdup("$"));
-					   else if (yes == '\'' && yes != '?')
+					   else if (!heredoc && yes == '\'' && yes != '?')
 					   		str = ft_strjoin(str, ft_strdup(sse, ee));
                        else
 					   {

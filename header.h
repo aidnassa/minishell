@@ -99,7 +99,7 @@ void				run_cmd2(t_cmd *ast);
 t_env				*preenv(char *envp[]);
 char				*getenvvalue(t_env *env, char *name);
 int					updateenv(t_env *env, char *name, char *value);
-char				*expendenv(t_env *env, char *argv);
+char				*expendenv(t_env *env, char *argv, int heredoc);
 char				**env_to_arr(t_env *env);
 void 				expand_herdoc(t_env *env, char *str, int fd);
 

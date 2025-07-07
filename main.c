@@ -207,7 +207,7 @@ t_cmd	*parseexec(t_env *env, char **pb, char *ep)
 		if (tkn != 'x')
 			return (NULL);
 		char *s1 = ft_strdup(s, e);
-		char *s2 = expendenv(env, s1);
+		char *s2 = expendenv(env, s1, 0);
 		//if (idx != 0 && strcmp(cmd->argv[idx - 1], "export") != 0 && strcmp(s1, s2) != 0)
 		if (strcmp(s1, s2) != 0 && envonly(s1))
 		{

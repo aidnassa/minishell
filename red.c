@@ -23,7 +23,7 @@ void	run_red(t_cmd *ast)
 	else
 	{
 		// you need to free the old "red->f"
-		red->f = expendenv(red->env, red->f);
+		red->f = expendenv(red->env, red->f, 0);
 		red->f = normilize(red->f, red->f + strlen(red->f));
 		fd = open(red->f, red->oflag, 0644);
 		if (file_error(red->f))
@@ -117,7 +117,7 @@ void expand_herdoc(t_env *env, char *str, int fd)
 {
 	char *exp;
 
-	exp = expendenv(env, str);
+	exp = expendenv(env, str, 1);
 	write(fd, exp, strlen(exp));
 	free(exp);
 }
