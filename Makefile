@@ -4,7 +4,7 @@ FLAGS = -Wall -Werror -Wextra  -I ~/.brew/opt/ncurses/include -I ~/.brew/opt/rea
 INCLUDES = -L ~/.brew/opt/ncurses/lib -L ~/.brew/opt/readline/lib -l ncurses  -l readline
 BUILTIN = echo.c environ.c exit.c cd.c pwd.c
 UTILS = ft_putstr_fd.c ft_itoa.c ft_splitv2.c ft_isalnum.c ft_isalpha.c argvlen.c ft_strjoin.c 
-SRC = main.c  run_cmd.c normilize.c parent.c red.c $(UTILS) $(BUILTIN) 
+SRC = main.c  run_cmd.c normilize.c parent.c red.c clean.c $(UTILS) $(BUILTIN) 
 OBJ = $(SRC:.c=.o)
 
 all: $(NAME)

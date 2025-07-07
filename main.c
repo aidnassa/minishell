@@ -108,7 +108,7 @@ t_cmd	*buildpipe(t_env *env, t_cmd *left, t_cmd *right)
 	return ((t_cmd *)cmd);
 }
 
-t_cmd	*buildredir(t_cmd *cmd, char *f, char *ef, int oflag, int fd)
+t_cmd	*buildredir(t_cmd *cmd, char *f, int oflag, int fd)
 {
 	t_redir	*rcmd;
 
@@ -116,7 +116,6 @@ t_cmd	*buildredir(t_cmd *cmd, char *f, char *ef, int oflag, int fd)
 	rcmd->type = REDIR;
 	rcmd->cmd = cmd;
 	rcmd->f = f;
-	rcmd->ef = ef;
 	rcmd->oflag = oflag;
 	rcmd->fd = fd;
 	rcmd->env = cmd->env;
@@ -128,6 +127,7 @@ t_cmd	*parseredir(t_env *env, t_cmd *cmd, char **pb, char *pe)
 	int		tkn;
 	char	*s;
 	char	*e;
+	char	*fn;
 
 	while (cmd && peek(pb, pe, "<>"))
 	{
@@ -136,14 +136,15 @@ t_cmd	*parseredir(t_env *env, t_cmd *cmd, char **pb, char *pe)
 		{
 			ft_putstr_fd("syntax error\n", 2);
 			updateenv(env, "?", ft_itoa(258));
-			return (0);
+			return (NULL);
 		}
+		fn = ft_strdup(s, e);
 		if (tkn == '<')
-			cmd = buildredir(cmd, s, e, O_RDONLY, 0);
+			cmd = buildredir(cmd, fn, O_RDONLY, 0);
 		else if (tkn == '>')
-			cmd = buildredir(cmd, s, e, O_WRONLY | O_CREAT | O_TRUNC, 1);
+			cmd = buildredir(cmd, fn, O_WRONLY | O_CREAT | O_TRUNC, 1);
 		else if (tkn == '+')
-			cmd = buildredir(cmd, s, e, O_WRONLY | O_CREAT | O_APPEND, 1);
+			cmd = buildredir(cmd, fn, O_WRONLY | O_CREAT | O_APPEND, 1);
 		else if (tkn == '-')
 			cmd = buildheredoc(cmd, s, e, O_CREAT | O_RDWR);
 	}
@@ -204,7 +205,7 @@ t_cmd	*parseexec(t_env *env, char **pb, char *ep)
 		if (!tkn)
 			break ;
 		if (tkn != 'x')
-			return (0);
+			return (NULL);
 		char *s1 = ft_strdup(s, e);
 		char *s2 = expendenv(env, s1);
 		//if (idx != 0 && strcmp(cmd->argv[idx - 1], "export") != 0 && strcmp(s1, s2) != 0)
@@ -226,7 +227,9 @@ t_cmd	*parseexec(t_env *env, char **pb, char *ep)
 t_cmd	*parsepipe(t_env *env, char **pb, char *ep)
 {
 	t_cmd	*cmd;
+	t_cmd 	*right;
 
+	right = NULL;
 	cmd = parseexec(env, pb, ep);
 	if (!cmd)
 		return (NULL);
@@ -239,7 +242,8 @@ t_cmd	*parsepipe(t_env *env, char **pb, char *ep)
 			updateenv(env, "?", ft_itoa(258));
 			return (NULL);
 		}
-		cmd = buildpipe(env, cmd, parsepipe(env, pb, ep));
+		right = parsepipe(env, pb, ep);
+		cmd = buildpipe(env, cmd, right);
 	}
 	return (cmd);
 }
@@ -304,7 +308,6 @@ void	bordercmd(t_cmd *cmd)
 			bordercmd(redircmd->cmd);
 			return ;
 		}
-		*redircmd->ef = 0;
 		bordercmd(redircmd->cmd);
 	}
 }
@@ -318,6 +321,8 @@ void	revredir(t_cmd **cmd)
 	t_redir	*tmp;
 	t_redir	*aa;
 
+	if (!cmd || !*cmd)
+		return ;
 	if ((*cmd)->type == PIPE)
 	{
 		pipecmd = (t_pipe *)*cmd;
@@ -350,12 +355,14 @@ t_cmd	*getcmd(t_env *env, char **pb, char *ep)
 
 	cmd = parsepipe(env, pb, ep);
 	if (!cmd || *pb != ep)
-		return (0); // error: line processing not completed. example: "ls | | |"
+		return (clean_cmd(cmd), NULL); // error: line processing not completed. example: "ls | | |"
 	if (cmd->type == PIPE)
 	{
 		p = (t_pipe *)cmd;
+		while (p->right && p->right->type == PIPE)
+			p = (t_pipe *)p->right;
 		if (!p->right)
-			return (NULL);
+			return (clean_cmd(cmd), NULL);
 	}
 	bordercmd(cmd);
 	revredir(&cmd);
@@ -366,11 +373,11 @@ t_cmd	*getcmd(t_env *env, char **pb, char *ep)
 t_cmd	*parseline(t_env *env, char *s)
 {
 	char	*pe;
-	t_cmd	*tree;
+	t_cmd	*cmd;
 
 	pe = s + ft_strlen(s);
-	tree = getcmd(env, &s, pe);
-	return (tree);
+	cmd = getcmd(env, &s, pe);
+	return (cmd);
 }
 
 int	main(int argc, char *argv[], char *envp[])
@@ -406,11 +413,14 @@ int	main(int argc, char *argv[], char *envp[])
 				free(s);
 				continue;
 			}
+			//printf("run_cmd: [%p] [%d]\n", ast, ast->type);
 			if (ast->type != PIPE)
 				run_cmd_solo(ast);
 			else
 				run_cmd(ast);
 		}
+		//printf("clean_cmd: [%p]\n", ast);
+		clean_cmd(ast);
 		free(s);
 	}
 	return (0);

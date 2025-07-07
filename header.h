@@ -36,8 +36,8 @@ typedef struct s_env
 typedef enum e_type
 {
 	EXEC = 100,
-	PIPE,
-	REDIR
+	REDIR,
+	PIPE
 }					t_type;
 
 typedef struct s_cmd
@@ -72,8 +72,7 @@ typedef struct s_redir
 	t_cmd			*cmd;
 }					t_redir;
 
-t_cmd				*buildredir(t_cmd *cmd, char *s, char *e, int oflag,
-						int fd);
+t_cmd				*buildredir(t_cmd *cmd, char *s, int oflag, int fd);
 char				**freeall(char **str, int j);
 void				run_cmd(t_cmd *ast);
 void				run_exec(t_cmd *ast);
@@ -131,5 +130,9 @@ void hundl_sig(t_env *env);
 // ERROR
 void red_error(int fd, char *str);
 char  *file_error(char *path);
+
+// CLEAN-UP
+
+void	clean_cmd(t_cmd *cmd);
 
 #endif

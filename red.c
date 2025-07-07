@@ -65,7 +65,7 @@ t_cmd	*buildheredoc(t_cmd *cmd, char *s, char *e, int oflag)
 		close(fd[1]);
 		return ( NULL);
 	}
-	cmd = buildredir(cmd, NULL, NULL, oflag, fd[1]);
+	cmd = buildredir(cmd, NULL, oflag, fd[1]);
 	return (cmd);
 }
 
