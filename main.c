@@ -395,7 +395,11 @@ int	main(int argc, char *argv[], char *envp[])
 		{
 			clear_history();
 			printf("exit\n");
-			exit(atoi(getenvvalue(env, strdup("?"))) % 256);
+			char *tmp;
+			tmp = getenvvalue(env, strdup("?"));
+			int  rt = atoi(tmp);
+			free(tmp);
+			exit(rt % 256);
 		}
 		else if (s[0] != 0)
 		{
