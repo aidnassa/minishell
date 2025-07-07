@@ -1,0 +1,43 @@
+#include "header.h"
+
+void    clean_cmd(t_cmd *cmd);
+
+void    clean_exec(t_exec *exec)
+{
+    int i;
+
+    i = -1;
+    if (!exec)
+        return ;
+    while (exec->argv && exec->argv[++i])
+        free(exec->argv[i]);
+    free(exec->argv);
+    free(exec);
+    exec = NULL;
+}
+
+void    clean_redir(t_redir *redir)
+{
+    if (!redir)
+        return ;
+    free(redir->f);
+    clean_cmd(redir->cmd);
+    redir = NULL;
+}
+
+void    clean_cmd(t_cmd *cmd)
+{
+    if (!cmd)
+        return ;
+    //printf("... calling clean_cmd: [%p]\n", cmd);
+    if (cmd->type == EXEC)
+        clean_exec((t_exec *) cmd);
+    else if (cmd->type == REDIR)
+        clean_redir((t_redir *) cmd);
+    else if (cmd->type == PIPE)
+    {
+        clean_cmd(((t_pipe *)cmd)->left);
+        clean_cmd(((t_pipe *)cmd)->right);
+    }
+    cmd = NULL;
+}

@@ -78,7 +78,7 @@ void	error(char *path)
 	ft_putstr_fd(out, 2);
 	free(tmp);
 }
-int	cdcmd(char *argv[])
+int	cdcmd(t_env *env, char *argv[])
 {
 	int		err;
 	int		argc;

@@ -23,17 +23,17 @@ void	run_red(t_cmd *ast)
 	else
 	{
 		// you need to free the old "red->f"
-		red->f = expendenv(env, red->f);
+		red->f = expendenv(red->env, red->f, 0);
 		red->f = normilize(red->f, red->f + strlen(red->f));
 		fd = open(red->f, red->oflag, 0644);
 		if (file_error(red->f))
 			exit(1);
 	}
 	old_fd = dup(red->fd);
-	if (fd == -1)
-		red_error(fd, "open");
+	if (old_fd == -1)
+		red_error(fd, "dup");
 	if (dup2(fd, red->fd) == -1)
-		red_error(fd, "");
+		red_error(fd, "dup2");
 	close(fd);
 	run_cmd(red->cmd);
 	dup2(old_fd, red->fd);
@@ -53,7 +53,7 @@ t_cmd	*buildheredoc(t_cmd *cmd, char *s, char *e, int oflag)
 	tcgetattr(0, &tr);
 	pid = fork();
 	if (pid == 0)
-		fill_herdoc(fd, path);
+		fill_herdoc(cmd->env, fd, path);
 	signal(SIGINT, SIG_IGN);
 	waitpid(pid, &status, 0);
 	tcsetattr(0, TCSANOW, &tr);
@@ -65,7 +65,7 @@ t_cmd	*buildheredoc(t_cmd *cmd, char *s, char *e, int oflag)
 		close(fd[1]);
 		return ( NULL);
 	}
-	cmd = buildredir(cmd, NULL, NULL, oflag, fd[1]);
+	cmd = buildredir(cmd, NULL, oflag, fd[1]);
 	return (cmd);
 }
 
@@ -82,7 +82,7 @@ void generate_file(int fd[2], int oflag)
 	cnt ++;
 }
 
-void	fill_herdoc(int *fd, char *path)
+void	fill_herdoc(t_env *env, int *fd, char *path)
 {
 	char *str;
 	char *tmp;
@@ -105,7 +105,7 @@ void	fill_herdoc(int *fd, char *path)
 		if (!expend)
 			write(fd[0], str, strlen(str));
 		else
-			expand_herdoc(str, fd[0]);
+			expand_herdoc(env, str, fd[0]);
 		write(fd[0], "\n", 1);
 		free(str);
 	}
@@ -113,11 +113,11 @@ void	fill_herdoc(int *fd, char *path)
 	exit(0);
 }
 
-void expand_herdoc(char *str, int fd)
+void expand_herdoc(t_env *env, char *str, int fd)
 {
 	char *exp;
 
-	exp = expendenv(env, str);
+	exp = expendenv(env, str, 1);
 	write(fd, exp, strlen(exp));
 	free(exp);
 }

@@ -80,19 +80,19 @@ t_env	*preenv(char *envp[])
 	t_env	*new;
 
 	i = 0;
+	new = NULL;
 	if (!envp)
 		return (0);
-	appendenv(&env, newenv(strdup("?"), strdup("0")));
+	appendenv(&new, newenv(strdup("?"), strdup("0")));
 	while (envp[i])
 	{
 		tokenenv(envp[i], &name, &end, &value);
 		name = ft_strdup(name, end);
 		value = ft_strdup(value, value + strlen(value));
-		new = newenv(name, value);
-		appendenv(&env, new);
+		appendenv(&new, newenv(name, value));
 		i++;
 	}
-	return (env);
+	return (new);
 }
 
 int	envlen(t_env *env)
@@ -236,7 +236,7 @@ char yesno(char *tmp, char *se)
        return (c);
 }
 
-char   *expendenv(t_env *env, char *argv)
+char   *expendenv(t_env *env, char *argv, int heredoc)
 {
        char *tmp;
        char *str;
@@ -270,7 +270,7 @@ char   *expendenv(t_env *env, char *argv)
                        ee = tmp;
 					   if (se == tmp && (*tmp == '\0'|| *tmp == '$'))
 							str = ft_strjoin(str, strdup("$"));
-					   else if (yes == '\'' && yes != '?')
+					   else if (!heredoc && yes == '\'' && yes != '?')
 					   		str = ft_strjoin(str, ft_strdup(sse, ee));
                        else
 					   {
@@ -292,12 +292,10 @@ char   *expendenv(t_env *env, char *argv)
        return (str);
 }
 
-void	addenv(t_env *env, t_env **tmp, char *name, char *value)
+void	addenv(t_env *env, char *name, char *value)
 {
-	t_env	*tmp2;
 	t_env	*env2;
 
-	tmp2 = *tmp;
 	env2 = env;
 	while (env2)
 	{
@@ -311,28 +309,22 @@ void	addenv(t_env *env, t_env **tmp, char *name, char *value)
 		}
 		env2 = env2->next;
 	}
-	if (!*tmp)
-	{
-		*tmp = newenv(name, value);
-		return ;
-	}
-	while (tmp2->next)
-		tmp2 = tmp2->next;
-	tmp2->next = newenv(name, value);
+	env2 = env;
+	while (env2->next)
+		env2 = env2->next;
+	env2->next = newenv(name, value);
 }
 
-int	_setenv(char *argv[])
+int	_setenv(t_env *env, char *argv[])
 {
 	int		i;
 	int		err;
 	char	*name;
 	char	*end;
 	char	*value;
-	t_env	*tmp;
 
 	i = 0;
 	err = 0;
-	tmp = NULL;
 	while (argv[++i])
 	{
 		tokenenv(argv[i], &name, &end, &value);
@@ -353,14 +345,13 @@ int	_setenv(char *argv[])
 			value = strdup(value);
 		else
 			value = NULL;
-		addenv(env, &tmp, name, value);
+		addenv(env, name, value);
 	}
-	appendenv(&env, tmp);
 	return (err);
 }
 
 // you need to also free the name and value of the node
-void	delenv(char *name, t_env **env)
+void	delenv(t_env **env, char *name)
 {
 	t_env	*tmp;
 	t_env	*next;
@@ -388,16 +379,13 @@ void	delenv(char *name, t_env **env)
 	}
 }
 
-int	_unsetenv(char *argv[], t_env **env)
+int	_unsetenv(t_env **env, char *argv[])
 {
 	int	i;
 	int	err;
 
 	i = 0;
 	err = 0;
-	while (argv[++i]) // wtf
-		argv[i] = expendenv(*env, argv[i]); //wtf
-	i = 0;
 	while (argv[++i])
 	{
 		if (!validname(argv[i]))
@@ -408,12 +396,12 @@ int	_unsetenv(char *argv[], t_env **env)
 			ft_putstr_fd("' not a valid identifier\n", 2);
 			continue ;
 		}
-		delenv(argv[i], env);
+		delenv(env, argv[i]);
 	}
 	return (err);
 }
 
-int	exportcmd(char *argv[], t_env *env)
+int	exportcmd(t_env *env, char *argv[])
 {
 	int	argc;
 
@@ -421,17 +409,17 @@ int	exportcmd(char *argv[], t_env *env)
 	if (argc == 1)
 		listenv(env);
 	if (argc > 1)
-		return (_setenv(argv));
+		return (_setenv(env, argv));
 	return (0);
 }
 
-int	unsetcmd(char *argv[], t_env **env)
+int	unsetcmd(t_env **env, char *argv[])
 {
 	int	argc;
 
 	argc = argvlen(argv);
 	if (argc > 1)
-		return (_unsetenv(argv, env));
+		return (_unsetenv(env, argv));
 	return (0);
 }
 

@@ -10,15 +10,15 @@ static int execute_builtin(t_exec *exec)
 	if (!strcmp(exec->argv[0], "echo"))
 		status = echocmd(exec->argv);
 	else if (!strcmp(exec->argv[0], "export"))
-		status = exportcmd(exec->argv, env);
+		status = exportcmd(exec->env, exec->argv);
 	else if (!strcmp(exec->argv[0], "unset"))
-		status = unsetcmd(exec->argv, &env);
+		status = unsetcmd(&exec->env, exec->argv);
 	else if (!strcmp(exec->argv[0], "env"))
-		status = envcmd(env);
+		status = envcmd(exec->env);
 	else if (!strcmp(exec->argv[0], "exit"))
 		status = exitcmd(exec->argv);
 	else if (!strcmp(exec->argv[0], "cd"))
-		status = cdcmd(exec->argv);
+		status = cdcmd(exec->env, exec->argv);
 	else if (!strcmp(exec->argv[0], "pwd"))
 		status = pwdcmd();
 	return (status);
@@ -34,7 +34,7 @@ static int	run_exec_b(t_cmd *ast)
 	if (!exec->argv[0])
 		return (-1);
 	status = execute_builtin(exec);
-    updateenv(env, "?", ft_itoa(status % 256));
+    updateenv(exec->env, "?", ft_itoa(status % 256));
     return (status);
 }
 static void	run_red_b(t_cmd *ast)
@@ -50,18 +50,26 @@ static void	run_red_b(t_cmd *ast)
 		red->fd = 0;
 	}
 	else
-		fd = open(red->f, red->oflag, 0644);
-	old_fd = dup(red->fd);
-	if (fd == -1)
-		return (perror("open"));
-	if (dup2(fd, red->fd) == -1)
 	{
-		close(fd);
-		return (perror("dup2"));
+		// you need to free the old "red->f"
+		red->f = expendenv(red->env, red->f, 0);
+		red->f = normilize(red->f, red->f + strlen(red->f));
+		fd = open(red->f, red->oflag, 0644);
+		if (file_error(red->f))
+		{
+			updateenv(ast->env, "?", ft_itoa(1));
+			return ;
+		}
 	}
+	old_fd = dup(red->fd);
+	if (old_fd == -1)
+		red_error(fd, "dup");
+	if (dup2(fd, red->fd) == -1)
+		red_error(fd, "dup2");
 	close(fd);
-	run_cmd_b(red->cmd);
+	run_cmd(red->cmd);
 	dup2(old_fd, red->fd);
+	close(old_fd);
 }
 static void	run_cmd_b(t_cmd *ast)
 {
