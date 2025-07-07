@@ -134,5 +134,6 @@ char  *file_error(char *path);
 // CLEAN-UP
 
 void	clean_cmd(t_cmd *cmd);
+void	clean_env(t_env *env);
 
 #endif

@@ -153,7 +153,7 @@ int	updateenv(t_env *env, char *name, char *value)
 		}
 		tmp = tmp->next;
 	}
-	appendenv(&env, newenv(name, value));
+	appendenv(&env, newenv(strdup(name), value));
 	return (1);
 }
 
@@ -301,6 +301,7 @@ void	addenv(t_env *env, char *name, char *value)
 	{
 		if (strcmp(env2->name, name) == 0)
 		{
+			free(name);	
 			if (!value) // if value is NULL, and the env already have a not NULL value; just return 
 				return ;
 			free(env2->value);

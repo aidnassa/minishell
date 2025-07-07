@@ -181,6 +181,7 @@ char	**append_argv(char **argv, char *arg)
 	tmp[v] = strdup(arg);
 	tmp[v + 1] = NULL;
 	free(argv);
+	free(arg);
 	return (tmp);
 }
 t_cmd	*parseexec(t_env *env, char **pb, char *ep)
@@ -212,7 +213,9 @@ t_cmd	*parseexec(t_env *env, char **pb, char *ep)
 		//if (idx != 0 && strcmp(cmd->argv[idx - 1], "export") != 0 && strcmp(s1, s2) != 0)
 		if (strcmp(s1, s2) != 0 && envonly(s1))
 		{
+			printf("%p\n", s2);
 			s2 = normilize(s2, s2 + strlen(s2));
+			printf("%p\n", s2);
 			char **s = ft_splitv2(s2, ' ');
 			int i = -1;
 			while (s[++i])
@@ -221,6 +224,9 @@ t_cmd	*parseexec(t_env *env, char **pb, char *ep)
 		else
 			cmd->argv = append_argv(cmd->argv, normilize(s2, s2 + strlen(s2)));
 		rcmd = parseredir(env, rcmd, pb, ep);
+		printf("1%p\n", s2);
+		free(s1);
+		free(s2);
 	}
 	return (rcmd);
 }
@@ -400,7 +406,12 @@ int	main(int argc, char *argv[], char *envp[])
 		{
 			clear_history();
 			printf("exit\n");
-			exit(atoi(getenvvalue(env, strdup("?"))) % 256);
+			char *tmp;
+			tmp = getenvvalue(env, strdup("?"));
+			int  rt = atoi(tmp);
+			free(tmp);
+			clean_env(env);
+			exit(rt % 256);
 		}
 		else if (s[0] != 0)
 		{
