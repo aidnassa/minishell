@@ -1,4 +1,5 @@
 #include "header.h"
+int nmb;
 
 int	peek(char **ps, char *es, char *tokn)
 {

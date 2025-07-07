@@ -23,7 +23,7 @@
 # define ERRPERM ": Permission denied\n"
 # define ERRCMD ": command not found\n"
 
-int nmb;
+// int nmb;
 
 typedef struct s_env
 {

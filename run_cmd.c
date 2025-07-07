@@ -1,5 +1,5 @@
 #include "header.h"
-
+extern int nmb;
 void	run_cmd(t_cmd *ast)
 {
 	if (!ast)
