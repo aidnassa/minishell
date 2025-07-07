@@ -30,10 +30,10 @@ void	run_red(t_cmd *ast)
 			exit(1);
 	}
 	old_fd = dup(red->fd);
-	if (fd == -1)
-		red_error(fd, "open");
+	if (old_fd == -1)
+		red_error(fd, "dup");
 	if (dup2(fd, red->fd) == -1)
-		red_error(fd, "");
+		red_error(fd, "dup2");
 	close(fd);
 	run_cmd(red->cmd);
 	dup2(old_fd, red->fd);

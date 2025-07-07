@@ -50,18 +50,26 @@ static void	run_red_b(t_cmd *ast)
 		red->fd = 0;
 	}
 	else
-		fd = open(red->f, red->oflag, 0644);
-	old_fd = dup(red->fd);
-	if (fd == -1)
-		return (perror("open"));
-	if (dup2(fd, red->fd) == -1)
 	{
-		close(fd);
-		return (perror("dup2"));
+		// you need to free the old "red->f"
+		red->f = expendenv(red->env, red->f, 0);
+		red->f = normilize(red->f, red->f + strlen(red->f));
+		fd = open(red->f, red->oflag, 0644);
+		if (file_error(red->f))
+		{
+			updateenv(ast->env, "?", ft_itoa(1));
+			return ;
+		}
 	}
+	old_fd = dup(red->fd);
+	if (old_fd == -1)
+		red_error(fd, "dup");
+	if (dup2(fd, red->fd) == -1)
+		red_error(fd, "dup2");
 	close(fd);
-	run_cmd_b(red->cmd);
+	run_cmd(red->cmd);
 	dup2(old_fd, red->fd);
+	close(old_fd);
 }
 static void	run_cmd_b(t_cmd *ast)
 {
