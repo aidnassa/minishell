@@ -1,4 +1,5 @@
 #include "header.h"
+extern int nmb;
 
 void	red_error(int fd, char *str)
 {

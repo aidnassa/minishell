@@ -23,7 +23,7 @@
 # define ERRPERM ": Permission denied\n"
 # define ERRCMD ": command not found\n"
 
-int nmb;
+// int nmb;
 
 typedef struct s_env
 {
@@ -134,5 +134,6 @@ char  *file_error(char *path);
 // CLEAN-UP
 
 void	clean_cmd(t_cmd *cmd);
+void	clean_env(t_env *env);
 
 #endif

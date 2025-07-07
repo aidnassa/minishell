@@ -2,6 +2,22 @@
 
 void    clean_cmd(t_cmd *cmd);
 
+void    clean_env(t_env *env)
+{
+    t_env *tmp;
+    t_env *next;
+
+    tmp = env;
+    while (tmp)
+    {
+        next = tmp->next;
+        free(tmp->name);
+        free(tmp->value);
+        free(tmp);
+        tmp = next;
+    }
+    env = NULL;
+}
 void    clean_exec(t_exec *exec)
 {
     int i;
@@ -29,7 +45,7 @@ void    clean_cmd(t_cmd *cmd)
 {
     if (!cmd)
         return ;
-    //printf("... calling clean_cmd: [%p]\n", cmd);
+    printf("... calling clean_cmd: [%p]\n", cmd);
     if (cmd->type == EXEC)
         clean_exec((t_exec *) cmd);
     else if (cmd->type == REDIR)
