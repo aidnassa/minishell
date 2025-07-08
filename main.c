@@ -393,14 +393,14 @@ int	main(int argc, char *argv[], char *envp[])
 	(void)argv;
 	env = preenv(envp);
 	rl_catch_signals = 0;
-	signal(SIGINT, hundlesignal);
 	signal(SIGQUIT, SIG_IGN);
 	while (1)
 	{
+		printf("while:\n");
 		signal(SIGINT, hundlesignal);
+		s = readline("$ ");
 		if (WTERMSIG(nmb))
 			hundl_sig(env);
-		s = readline("$ ");
 		if (!s)
 		{
 			clear_history();
@@ -421,12 +421,10 @@ int	main(int argc, char *argv[], char *envp[])
 				free(s);
 				continue;
 			}
-			//printf("run_cmd: [%p] [%d]\n", ast, ast->type);
 			if (ast->type != PIPE)
 				run_cmd_solo(ast);
 			else
 				run_cmd(ast);
-			//printf("clean_cmd: [%p]\n", ast);
 			clean_cmd(ast);
 		}
 		free(s);
