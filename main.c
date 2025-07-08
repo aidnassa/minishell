@@ -244,7 +244,7 @@ t_cmd	*parsepipe(t_env *env, char **pb, char *ep)
 		{
 			ft_putstr_fd("syntax error near unexpected token `|'\n", 2);
 			updateenv(env, "?", ft_itoa(258));
-			return (NULL);
+			return (clean_cmd(cmd), NULL);
 		}
 		cmd = buildpipe(env, cmd, parsepipe(env, pb, ep));
 	}
