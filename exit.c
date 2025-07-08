@@ -63,19 +63,20 @@ int	exitcmd(char *argv[])
 	err = 0;
 	argc = argvlen(argv);
 	if (argc == 1)
-		return (0);
+		exit(0);
 	status = getstatus(argv[1], &err);
 	if (err)
 	{
 		ft_putstr_fd("exit: ", 2);
 		ft_putstr_fd(argv[1], 2);
 		ft_putstr_fd(": numeric argument required\n", 2);
-		return (255);
+		exit(255);
 	}
 	if (argc > 2)
 	{
 		ft_putstr_fd("exit: too many arguments\n", 2);
 		return (1);
 	}
-	return ((status + 256) % 256);
+	exit((status + 256) % 256);
+	return (0);
 }
