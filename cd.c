@@ -82,22 +82,34 @@ int	cdcmd(t_env *env, char *argv[])
 {
 	int		err;
 	int		argc;
+	char	*home;
 	char	*oldpwd;
 	char	pwd[PATH_MAX];
 
+	home = NULL;
 	argc = argvlen(argv);
 	if (argc == 1)
-		err = chdir(getenvvalue(env, strdup("HOME")));
+	{
+		home = getenvvalue(env, strdup("HOME"));
+		if (!home)
+		{
+			ft_putstr_fd("HOME is unset\n", 2);
+			return (1);
+		}
+		if (!*home)
+			return (free(home), 0);
+		err = chdir(home);
+	}
 	else
 		err = chdir(argv[1]);
 	if (err)
 	{
 		error(argv[1]);
-		return (1);
+		return (free(home), 1);
 	}
 	oldpwd = getenvvalue(env, strdup("PWD"));
 	getcwd(pwd, PATH_MAX);
 	updateenv(env, "OLDPWD", oldpwd);
 	updateenv(env, "PWD", strdup(pwd));
-	return (0);
+	return (free(home), 0);
 }

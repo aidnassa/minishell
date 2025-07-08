@@ -2,6 +2,15 @@
 
 void    clean_cmd(t_cmd *cmd);
 
+void    clean_env_node(t_env *node)
+{
+    if (!node)
+        return ;
+    free(node->name);
+    free(node->value);
+    free(node);
+}
+
 void    clean_env(t_env *env)
 {
     t_env *tmp;
@@ -11,9 +20,7 @@ void    clean_env(t_env *env)
     while (tmp)
     {
         next = tmp->next;
-        free(tmp->name);
-        free(tmp->value);
-        free(tmp);
+        clean_env_node(tmp);
         tmp = next;
     }
     env = NULL;
@@ -38,6 +45,7 @@ void    clean_redir(t_redir *redir)
         return ;
     free(redir->f);
     clean_cmd(redir->cmd);
+    free(redir);
     redir = NULL;
 }
 
@@ -54,6 +62,7 @@ void    clean_cmd(t_cmd *cmd)
     {
         clean_cmd(((t_pipe *)cmd)->left);
         clean_cmd(((t_pipe *)cmd)->right);
+        free(cmd);
     }
     cmd = NULL;
 }

@@ -135,5 +135,6 @@ char  *file_error(char *path);
 
 void	clean_cmd(t_cmd *cmd);
 void	clean_env(t_env *env);
+void    clean_env_node(t_env *node);
 
 #endif

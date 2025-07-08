@@ -213,7 +213,7 @@ char	*getenvvalue(t_env *env, char *name)
 		env = env->next;
 	}
 	free(name);
-	return (ft_strdup("", ""));
+	return (NULL);
 }
 char yesno(char *tmp, char *se)
 {
@@ -351,7 +351,6 @@ int	_setenv(t_env *env, char *argv[])
 	return (err);
 }
 
-// you need to also free the name and value of the node
 void	delenv(t_env **env, char *name)
 {
 	t_env	*tmp;
@@ -368,11 +367,11 @@ void	delenv(t_env **env, char *name)
 			if (tmp == prev)
 			{
 				*env = next;
-				free(tmp);
+				clean_env_node(tmp);
 				break ;
 			}
 			prev->next = next;
-			free(tmp);
+			clean_env_node(tmp);
 			break ;
 		}
 		prev = tmp;
