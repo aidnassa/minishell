@@ -63,7 +63,8 @@ t_cmd	*buildheredoc(t_cmd *cmd, char **path, int oflag)
 	{
 		nmb = status;
 		close(fd[1]);
-		return ( NULL);
+		clean_cmd(cmd);
+		return (NULL);
 	}
 	return (buildredir(cmd, *path, oflag, fd[1]));
 }
