@@ -341,7 +341,6 @@ int	_setenv(t_env *env, char *argv[])
 			free(name);
 			continue ;
 		}
-		printf("value: [%s]\n", value);
 		if (strchr(argv[i], '='))
 			value = strdup(value);
 		else

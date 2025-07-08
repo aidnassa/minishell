@@ -80,6 +80,8 @@ char			**ft_splitv2(const char *str, char c)
 	char	**res;
 	int		words;
 
+	if (!str)
+		return (NULL);
 	words = count_words(str, c);
 	if ((res = (char**)malloc(sizeof(char*) * (words + 1))) == NULL)
 		return (NULL);
