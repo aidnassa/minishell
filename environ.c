@@ -85,8 +85,9 @@ t_env	*preenv(char *envp[])
 	while (envp && envp[++i])
 	{
 		nv = ft_splitv2(envp[i], '=');
-		appendenv(&new, newenv(nv[0], nv[1]));
-		free(nv);
+		if (nv && nv[0] && nv[1])
+			appendenv(&new, newenv(strdup(nv[0]), strdup(nv[1])));
+		free_arg(nv);
 	}
 	return (new);
 }

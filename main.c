@@ -396,11 +396,12 @@ int	main(int argc, char *argv[], char *envp[])
 	signal(SIGQUIT, SIG_IGN);
 	while (1)
 	{
-		printf("while:\n");
 		signal(SIGINT, hundlesignal);
-		s = readline("$ ");
 		if (WTERMSIG(nmb))
-			hundl_sig(env);
+		hundl_sig(env);
+	s = readline("$ ");
+	if (WTERMSIG(nmb))
+	hundl_sig(env);
 		if (!s)
 		{
 			clear_history();
@@ -440,7 +441,6 @@ void	run_cmd_solo(t_cmd *ast)
 	tcgetattr(0,&st);
 	if (run_builtin_parent(ast) != -1)
 		return ;
-	
 	pid = fork();
 	signal(SIGINT, SIG_IGN);
 	if (pid == 0)
@@ -470,5 +470,6 @@ void hundl_sig(t_env *env)
 		else
 			updateenv(env, "?", ft_itoa(WTERMSIG(nmb) + 128));
 	}
+	printf("***\n");
 	nmb = 0;
 }

@@ -24,8 +24,12 @@ void	run_red(t_cmd *ast)
 	else
 	{
 		// you need to free the old "red->f"
+		char *old = red->f;
 		red->f = expendenv(red->env, red->f, 0);
+		free(old);
+		old = red->f;
 		red->f = normilize(red->f, red->f + strlen(red->f));
+		free(old);
 		fd = open(red->f, red->oflag, 0644);
 		if (file_error(red->f))
 			exit(1);
