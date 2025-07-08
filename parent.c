@@ -51,7 +51,7 @@ static void	run_red_b(t_cmd *ast)
 	}
 	else
 	{
-			char *old = red->f;
+		char *old = red->f;
 		red->f = expendenv(red->env, red->f, 0);
 		free(old);
 		old = red->f;
@@ -70,7 +70,7 @@ static void	run_red_b(t_cmd *ast)
 	if (dup2(fd, red->fd) == -1)
 		red_error(fd, "dup2");
 	close(fd);
-	run_cmd(red->cmd);
+	run_cmd_b(red->cmd);
 	dup2(old_fd, red->fd);
 	close(old_fd);
 }

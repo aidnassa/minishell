@@ -43,10 +43,8 @@ void    clean_redir(t_redir *redir)
 {
     if (!redir)
         return ;
-    printf("cleaning redir: [%p]\n", redir);
     if (redir->f == NULL)
         close(redir->fd);
-    printf("filename: [%s]\n", redir->f);
     free(redir->f);
     clean_cmd(redir->cmd);
     free(redir);
