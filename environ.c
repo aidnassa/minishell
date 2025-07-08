@@ -74,23 +74,19 @@ void	appendenv(t_env **env, t_env *new)
 t_env	*preenv(char *envp[])
 {
 	int		i;
-	char	*name;
-	char	*end;
-	char	*value;
+	char	**nv;
 	t_env	*new;
 
-	i = 0;
+	i = -1;
 	new = NULL;
 	if (!envp)
 		return (0);
 	appendenv(&new, newenv(strdup("?"), strdup("0")));
-	while (envp[i])
+	while (envp && envp[++i])
 	{
-		tokenenv(envp[i], &name, &end, &value);
-		name = ft_strdup(name, end);
-		value = ft_strdup(value, value + strlen(value));
-		appendenv(&new, newenv(name, value));
-		i++;
+		nv = ft_splitv2(envp[i], '=');
+		appendenv(&new, newenv(nv[0], nv[1]));
+		free(nv);
 	}
 	return (new);
 }
