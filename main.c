@@ -214,10 +214,11 @@ t_cmd	*parseexec(t_env *env, char **pb, char *ep)
 		if (strcmp(s1, s2) != 0 && envonly(s1))
 		{
 			char *s22 = normilize(s2, s2 + strlen(s2));
-			char **s = ft_splitv2(s22, ' ');
+			char **s23 = ft_splitv2(s22, ' ');
 			int i = -1;
-			while (s && s[++i])
-				cmd->argv = append_argv(cmd->argv, s[i]);
+			while (s && s23[++i])
+				cmd->argv = append_argv(cmd->argv, s23[i]);
+			free(s23);
 			free(s22);
 		}
 		else
