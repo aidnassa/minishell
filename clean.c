@@ -43,6 +43,8 @@ void    clean_redir(t_redir *redir)
 {
     if (!redir)
         return ;
+    if (redir->f == NULL)
+        close(redir->fd);
     free(redir->f);
     clean_cmd(redir->cmd);
     free(redir);

@@ -280,7 +280,11 @@ char   *expendenv(t_env *env, char *argv, int heredoc)
 							str = ft_strjoin(str, getenvvalue(env, strdup("?")));
 						}
 						else
+						{
+							str = ft_strjoin(str, strdup("\""));
 							str = ft_strjoin(str, getenvvalue(env, ft_strdup(se, ee)));
+							str = ft_strjoin(str, strdup("\""));
+						}
 					   }
                }
                else

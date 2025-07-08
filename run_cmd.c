@@ -245,7 +245,7 @@ char	*get_path(t_env *env, char *str)
 	path = getenvvalue(env, strdup("PATH"));
 	paths = ft_splitv2(path, ':');
 	free(path);
-	while (paths[++i])
+	while (paths && paths[++i])
 	{
 		path = ft_strjoin(strdup(paths[i]), strdup("/"));
 		path = ft_strjoin(path, strdup(str));

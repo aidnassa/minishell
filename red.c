@@ -118,6 +118,7 @@ void expand_herdoc(t_env *env, char *str, int fd)
 	char *exp;
 
 	exp = expendenv(env, str, 1);
-	write(fd, exp, strlen(exp));
+	if (exp)
+		write(fd, exp, strlen(exp));
 	free(exp);
 }
