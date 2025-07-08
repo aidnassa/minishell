@@ -137,6 +137,7 @@ t_cmd	*parseredir(t_env *env, t_cmd *cmd, char **pb, char *pe)
 		{
 			ft_putstr_fd("syntax error\n", 2);
 			updateenv(env, "?", ft_itoa(258));
+			clean_cmd(cmd);
 			return (NULL);
 		}
 		fn = ft_strdup(s, e);
@@ -199,7 +200,7 @@ t_cmd	*parseexec(t_env *env, char **pb, char *ep)
 	rcmd = parseredir(env, rcmd, pb, ep);
 	if (!rcmd)
 		return (NULL);
-	while (!peek(pb, ep, "|"))
+	while (rcmd && !peek(pb, ep, "|"))
 	{
 		if (idx > 1024) // We should protect the max of argument a command can have
 			return (0);
