@@ -71,7 +71,7 @@ int	echocmd(char *argv[])
 		if (*argv)
 			write(1, " ", 1);
 	}
-	if (n == 1 && !nflag)
+	if (argc == 1 || (n == 1 && !nflag))
 		write(1, "\n", 1);
 	return (0);
 }
