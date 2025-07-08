@@ -218,6 +218,7 @@ void	run_exec(t_cmd *ast)
 	free(exec->argv[0]);
 	exec->argv[0] = path;
 	execve(path, exec->argv, env_to_arr(ast->env));
+	
 	error_cmd(path);
 }
 void free_arg(char **str)

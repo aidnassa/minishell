@@ -399,7 +399,8 @@ int	main(int argc, char *argv[], char *envp[])
 		signal(SIGINT, hundlesignal);
 		if (WTERMSIG(nmb))
 			hundl_sig(env);
-		s = readline("$ ");
+		write(1, "$ ", 2);
+		s = get_next_line(1);
 		if (!s)
 		{
 			clear_history();
@@ -411,9 +412,15 @@ int	main(int argc, char *argv[], char *envp[])
 			clean_env(env);
 			exit(rt % 256);
 		}
-		else if (s[0])
+		else if (s[0] && s[0] != '\n')
 		{
-			add_history(s);
+			char **ss = ft_splitv2(s, '\n');
+			free(s);
+			s = strdup(ss[0]);
+			free(ss[0]);
+			free(ss[1]);
+			free(ss);
+			//add_history(s);
 			ast = parseline(env, s);
 			if (!ast)
 			{
@@ -432,6 +439,57 @@ int	main(int argc, char *argv[], char *envp[])
 	}
 	return (0);
 }
+// int	main(int argc, char *argv[], char *envp[])
+// {
+// 	char	*s;
+// 	t_env	*env;
+// 	t_cmd	*ast;
+
+// 	(void)argc;
+// 	(void)argv;
+// 	env = preenv(envp);
+// 	rl_catch_signals = 0;
+// 	signal(SIGINT, hundlesignal);
+// 	signal(SIGQUIT, SIG_IGN);
+// 	while (1)
+// 	{
+// 		signal(SIGINT, hundlesignal);
+// 		if (WTERMSIG(nmb))
+// 			hundl_sig(env);
+// 		s = readline("$ ");
+// 		if (!s)
+// 		{
+// 			clear_history();
+// 			printf("exit\n");
+// 			char *tmp;
+// 			tmp = getenvvalue(env, strdup("?"));
+// 			int  rt = atoi(tmp);
+// 			free(tmp);
+// 			clean_env(env);
+// 			exit(rt % 256);
+// 		}
+// 		else if (s[0])
+// 		{
+// 			add_history(s);
+// 			ast = parseline(env, s);
+// 			if (!ast)
+// 			{
+// 				free(s);
+// 				continue;
+// 			}
+// 			//printf("run_cmd: [%p] [%d]\n", ast, ast->type);
+// 			if (ast->type != PIPE)
+// 				run_cmd_solo(ast);
+// 			else
+// 				run_cmd(ast);
+// 			//printf("clean_cmd: [%p]\n", ast);
+// 			clean_cmd(ast);
+// 		}
+// 		free(s);
+// 	}
+// 	return (0);
+// }
+
 void	run_cmd_solo(t_cmd *ast)
 {
 	int		status;
