@@ -12,6 +12,63 @@ int	peek(char **ps, char *es, char *tokn)
 	return (*s && ft_strchr(tokn, *s));
 }
 
+static void	skip_whitespace(char **s, char *pe)
+{
+	while (*s < pe && ft_strchr(whitespaces, **s))
+		(*s)++;
+}
+
+static void	set_end_and_skip(char **end, char **s, char *pe)
+{
+	if (end)
+		*end = *s;
+	skip_whitespace(s, pe);
+}
+
+static void	handle_redirect_left(char **s, int *r)
+{
+	(*s)++;
+	if (**s == '<')
+	{
+		*r = '-';
+		(*s)++;
+	}
+}
+
+static void	handle_redirect_right(char **s, int *r)
+{
+	(*s)++;
+	if (**s == '>')
+	{
+		*r = '+';
+		(*s)++;
+	}
+}
+
+static int	handle_word(char **s, char *pe, int *r)
+{
+	int		c;
+
+	*r = 'x';
+	while (*s < pe && !ft_strchr("<|> ", **s))
+	{
+		c = **s;
+		if (c == '\'' || c == '\"')
+		{
+			(*s)++;
+			while (*s < pe && **s != c)
+				(*s)++;
+			if (**s != c)
+			{
+				ft_putstr_fd("quotes not balanced\n", 2);
+				return (0);
+			}
+		}
+		(*s)++;
+	}
+	return (1);
+}
+
 int	gettoken(char **ps, char *pe, char **start, char **end)
 {
 	int		r;
@@ -25,53 +82,16 @@ int	gettoken(char **ps, char *pe, char **start, char **end)
 		*start = s;
 	r = *s;
 	if (r == '\0')
-		r = 0;
-	else if (r == '|')
-		s++;
-	else if (r == '<')
-	{
-		s++;
-		if (*s == '<')
-		{
-			r = '-';
-			s++;
-		}
-	}
-	else if (r == '>')
-	{
-		s++;
-		if (*s == '>')
-		{
-			r = '+';
-			s++;
-		}
-	}
-	else
-	{
-		r = 'x';
-		while (s < pe && !ft_strchr("<|> ", *s))
-		{
-			c = *s;
-			if (c == '\'' || c == '\"')
-			{
-				s++;
-				while (s < pe && *s != c)
-					s++;
-				if (*s != c)
-				{
-					ft_putstr_fd("quotes not balanced\n", 2);
-					return (0);
-				}
-			}
-			s++;
-		}
-	}
-	if (end)
-		*end = s;
-	while (s < pe && ft_strchr(whitespaces, *s))
-		s++;
-	*ps = s;
-	return (r);
+		return (r = 0, skip_whitespace(&s, pe), *ps = s, r);
+	if (r == '|')
+		return (s++, set_end_and_skip(end, &s, pe), *ps = s, r);
+	if (r == '<')
+		return (handle_redirect_left(&s, &r), set_end_and_skip(end, &s, pe), 
+			*ps = s, r);
+	if (r == '>')
+		return (handle_redirect_right(&s, &r), set_end_and_skip(end, &s, pe), 
+			*ps = s, r);
+	return (handle_word(&s, pe, &r), set_end_and_skip(end, &s, pe), *ps = s, r);
 }
 
 t_cmd	*buildexec(t_env *env)
@@ -125,8 +145,7 @@ t_cmd	*parseredir(t_env *env, t_cmd *cmd, char **pb, char *pe)
 		{
 			ft_putstr_fd("syntax error\n", 2);
 			updateenv(env, "?", ft_itoa(258));
-			clean_cmd(cmd);
-			return (NULL);
+			return (clean_cmd(cmd), NULL);
 		}
 		fn = ft_strdupv2(s, e);
 		if (tkn == '<')
@@ -173,47 +192,88 @@ char	**append_argv(char **argv, char *arg)
 	free(arg);
 	return (tmp);
 }
-t_cmd	*parseexec(t_env *env, char **pb, char *ep)
+static int	handle_token_expansion(t_env *env, char *s, char *e, t_exec *cmd);
+static int	expand_multiple_args(char *s2, t_exec *cmd);
+static int	expand_single_arg(char *s2, t_exec *cmd);
+
+static int	process_token(t_env *env, char **pb, char *ep, t_exec *cmd)
 {
 	int		tkn;
-	int		idx;
 	char	*s;
 	char	*e;
+
+	tkn = gettoken(pb, ep, &s, &e);
+	if (!tkn)
+		return (0);
+	if (tkn != 'x')
+		return (0);
+	return (handle_token_expansion(env, s, e, cmd));
+}
+
+static int	handle_token_expansion(t_env *env, char *s, char *e, t_exec *cmd)
+{
+	char	*s1;
+	char	*s2;
+	int		result;
+
+	s1 = ft_strdupv2(s, e);
+	s2 = expendenv(env, s1, 0);
+	if (ft_strcmp(s1, s2) != 0 && envonly(s1))
+		result = expand_multiple_args(s2, cmd);
+	else
+		result = expand_single_arg(s2, cmd);
+	free(s1);
+	free(s2);
+	return (result);
+}
+
+static int	expand_multiple_args(char *s2, t_exec *cmd)
+{
+	char	*s22;
+	char	**s23;
+	int		i;
+
+	s22 = normilize(s2, s2 + ft_strlen(s2));
+	s23 = ft_splitv2(s22, ' ');
+	i = -1;
+	while (s23 && s23[++i])
+		cmd->argv = append_argv(cmd->argv, s23[i]);
+	free(s23);
+	free(s22);
+	return (1);
+}
+
+static int	expand_single_arg(char *s2, t_exec *cmd)
+{
+	char	*normalized;
+
+	normalized = normilize(s2, s2 + ft_strlen(s2));
+	cmd->argv = append_argv(cmd->argv, normalized);
+	return (1);
+}
+
+t_cmd	*parseexec(t_env *env, char **pb, char *ep)
+{
+	int		idx;
 	t_cmd	*rcmd;
 	t_exec	*cmd;
 
 	idx = 0;
 	rcmd = buildexec(env);
+	if (!rcmd)
+		return (NULL);
 	cmd = (t_exec *)rcmd;
 	rcmd = parseredir(env, rcmd, pb, ep);
 	if (!rcmd)
 		return (NULL);
 	while (rcmd && !peek(pb, ep, "|"))
 	{
-		if (idx > 1024) // We should protect the max of argument a command can have
-			return (0);
-		tkn = gettoken(pb, ep, &s, &e);
-		if (!tkn)
-			break ;
-		if (tkn != 'x')
+		if (idx > 1024)
 			return (NULL);
-		char *s1 = ft_strdupv2(s, e);
-		char *s2 = expendenv(env, s1, 0);
-		if (ft_strcmp(s1, s2) != 0 && envonly(s1))
-		{
-			char *s22 = normilize(s2, s2 + ft_strlen(s2));
-			char **s23 = ft_splitv2(s22, ' ');
-			int i = -1;
-			while (s && s23[++i])
-				cmd->argv = append_argv(cmd->argv, s23[i]);
-			free(s23);
-			free(s22);
-		}
-		else
-			cmd->argv = append_argv(cmd->argv, normilize(s2, s2 + ft_strlen(s2)));
+		if (!process_token(env, pb, ep, cmd))
+			break ;
 		rcmd = parseredir(env, rcmd, pb, ep);
-		free(s1);
-		free(s2);
+		idx++;
 	}
 	return (rcmd);
 }
@@ -277,15 +337,56 @@ void	print(t_cmd *cmd)
 	else
 		printf("unknown type\n");
 }
+static t_cmd	*get_next_cmd(t_cmd *cmd);
+static void	set_next_cmd(t_cmd *cmd, t_cmd *next);
+
+static void	reverse_redir_chain(t_cmd **cmd)
+{
+	t_cmd	*head;
+	t_cmd	*next;
+	t_cmd	*prev;
+	t_redir	*first_redir;
+
+	head = *cmd;
+	prev = NULL;
+	first_redir = (t_redir *)*cmd;
+	while (head->type != EXEC)
+	{
+		next = get_next_cmd(head);
+		set_next_cmd(head, prev);
+		prev = head;
+		head = next;
+	}
+	first_redir->cmd = head;
+	*cmd = prev;
+}
+
+static t_cmd	*get_next_cmd(t_cmd *cmd)
+{
+	t_redir	*redir;
+
+	if (cmd->type == REDIR)
+	{
+		redir = (t_redir *)cmd;
+		return (redir->cmd);
+	}
+	return (NULL);
+}
+
+static void	set_next_cmd(t_cmd *cmd, t_cmd *next)
+{
+	t_redir	*redir;
+
+	if (cmd->type == REDIR)
+	{
+		redir = (t_redir *)cmd;
+		redir->cmd = next;
+	}
+}
 
 void	revredir(t_cmd **cmd)
 {
 	t_pipe	*pipecmd;
-	t_cmd	*head;
-	t_cmd	*next;
-	t_cmd	*prev;
-	t_redir	*tmp;
-	t_redir	*aa;
 
 	if (!cmd || !*cmd)
 		return ;
@@ -296,22 +397,7 @@ void	revredir(t_cmd **cmd)
 		revredir(&pipecmd->right);
 	}
 	else if ((*cmd)->type == REDIR)
-	{
-		head = *cmd;
-		next = head;
-		prev = NULL;
-		while (head->type != EXEC)
-		{
-			tmp = (t_redir *)head;
-			next = tmp->cmd;
-			tmp->cmd = prev;
-			prev = head;
-			head = next;
-		}
-		aa = (t_redir *)*cmd;
-		aa->cmd = head;
-		*cmd = prev;
-	}
+		reverse_redir_chain(cmd);
 }
 
 t_cmd	*getcmd(t_env *env, char **pb, char *ep)
