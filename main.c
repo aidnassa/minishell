@@ -12,18 +12,6 @@ int	peek(char **ps, char *es, char *tokn)
 	return (*s && ft_strchr(tokn, *s));
 }
 
-size_t	ft_strlen(char *s)
-{
-	size_t	len;
-
-	len = 0;
-	if (!s)
-		return (0);
-	while (*(s++))
-		len++;
-	return (len);
-}
-
 int	gettoken(char **ps, char *pe, char **start, char **end)
 {
 	int		r;
