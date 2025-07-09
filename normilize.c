@@ -40,7 +40,7 @@ char	*normilize(char *p, char *pe)
 	len = check(p, pe);
 	if (len == -1)
 	{
-		printf("quotes not balanced\n");
+		ft_putstr_fd("quotes not balanced\n", 2);
 		return (0);
 	}
 	s = malloc((len + 1) * sizeof(char));

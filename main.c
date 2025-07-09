@@ -71,7 +71,7 @@ int	gettoken(char **ps, char *pe, char **start, char **end)
 					s++;
 				if (*s != c)
 				{
-					printf("quotes not balanced\n");
+					ft_putstr_fd("quotes not balanced\n", 2);
 					return (0);
 				}
 			}
