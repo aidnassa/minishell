@@ -290,31 +290,6 @@ void	print(t_cmd *cmd)
 		printf("unknown type\n");
 }
 
-void	bordercmd(t_cmd *cmd)
-{
-	t_pipe	*pipecmd;
-	t_redir	*redircmd;
-
-	if (!cmd)
-		return ;
-	if (cmd->type == PIPE)
-	{
-		pipecmd = (t_pipe *)cmd;
-		bordercmd(pipecmd->left);
-		bordercmd(pipecmd->right);
-	}
-	else if (cmd->type == REDIR)
-	{
-		redircmd = (t_redir *)cmd;
-		if (!redircmd->f)
-		{
-			bordercmd(redircmd->cmd);
-			return ;
-		}
-		bordercmd(redircmd->cmd);
-	}
-}
-
 void	revredir(t_cmd **cmd)
 {
 	t_pipe	*pipecmd;
@@ -367,7 +342,6 @@ t_cmd	*getcmd(t_env *env, char **pb, char *ep)
 		if (!p->right)
 			return (clean_cmd(cmd), NULL);
 	}
-	bordercmd(cmd);
 	revredir(&cmd);
 	//print(cmd);
 	return (cmd);
