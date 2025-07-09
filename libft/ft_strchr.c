@@ -1,35 +1,28 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   ft_putstr_fd.c                                     :+:      :+:    :+:   */
+/*   ft_strchr.c                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: aidnassa <aidnassa@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/11/04 12:46:31 by aidnassa          #+#    #+#             */
-/*   Updated: 2025/05/25 17:43:05 by aidnassa         ###   ########.fr       */
+/*   Created: 2024/10/25 12:22:07 by aidnassa          #+#    #+#             */
+/*   Updated: 2024/11/11 10:41:18 by aidnassa         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
+#include "../header.h"
 
-#include "header.h"
-
-static size_t	ft_strlen(char *s)
+char	*ft_strchr(char *s, int c)
 {
-	size_t	len;
+	char	*r;
 
-	len = 0;
-	if (!s)
-		return (0);
-	while (*(s++))
-		len++;
-	return (len);
-}
-
-void	ft_putstr_fd(char *s, int fd)
-{
-	int	i;
-
-	i = 0;
-	if (!s || fd < 0)
-		return ;
-	write(fd, s, ft_strlen(s));
+	r = 0;
+	while (*s)
+	{
+		if (*s == (char)c)
+			return ((char *)s);
+		s++;
+	}
+	if ((char)c == '\0')
+		r = ((char *)s);
+	return (r);
 }

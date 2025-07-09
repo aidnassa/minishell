@@ -54,7 +54,7 @@ static char	*error_cmd(char *path)
 
 	n = 1;
 	p = path;
-	ep = path + strlen(path);
+	ep = path + ft_strlen(path);
 	while (*p == '/')
 		p++;
 	while (n)
@@ -71,7 +71,7 @@ void	error(char *path)
 	char *tmp;
 	char *out;
 
-	tmp = strdup(path);
+	tmp = ft_strdup(path);
 	ft_putstr_fd("cd: ", 2);
 	out = error_cmd(tmp);
 	ft_putstr_fd(path, 2);
@@ -90,7 +90,7 @@ int	cdcmd(t_env *env, char *argv[])
 	argc = argvlen(argv);
 	if (argc == 1)
 	{
-		home = getenvvalue(env, strdup("HOME"));
+		home = getenvvalue(env, ft_strdup("HOME"));
 		if (!home)
 		{
 			ft_putstr_fd("HOME is unset\n", 2);
@@ -107,9 +107,9 @@ int	cdcmd(t_env *env, char *argv[])
 		error(argv[1]);
 		return (free(home), 1);
 	}
-	oldpwd = getenvvalue(env, strdup("PWD"));
+	oldpwd = getenvvalue(env, ft_strdup("PWD"));
 	getcwd(pwd, PATH_MAX);
 	updateenv(env, "OLDPWD", oldpwd);
-	updateenv(env, "PWD", strdup(pwd));
+	updateenv(env, "PWD", ft_strdup(pwd));
 	return (free(home), 0);
 }

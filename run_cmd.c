@@ -1,4 +1,5 @@
 #include "header.h"
+
 extern int nmb;
 void	run_cmd(t_cmd *ast)
 {
@@ -176,13 +177,13 @@ void	error_cmd(char *path)
 	char		*out;
 
 	n = 1;
-	if (!strchr(path, '/'))
+	if (!ft_strchr(path, '/'))
 	{
 		n = 0;
 		out = ERRCMD;
 	}
 	p = path;
-	ep = path + strlen(path);
+	ep = path + ft_strlen(path);
 	while (*p == '/')
 		p++;
 	while (n)
@@ -204,7 +205,7 @@ void	run_exec(t_cmd *ast)
 {
 	int		status;
 	char	*path;
-	char 	**envp 
+	char 	**envp;
 	t_exec	*exec;
 
 	exec = (t_exec *)ast;
@@ -213,8 +214,8 @@ void	run_exec(t_cmd *ast)
 	status = execute_buitin(exec);
 	if (status != -1)
 		exit(status);
-	if (strchr(exec->argv[0], '/') || (exec->argv[0][0] == '.'))
-		path = strdup(exec->argv[0]);
+	if (ft_strchr(exec->argv[0], '/') || (exec->argv[0][0] == '.'))
+		path = ft_strdup(exec->argv[0]);
 	else
 		path = get_path(ast->env, exec->argv[0]);
 	free(exec->argv[0]);
@@ -245,14 +246,14 @@ char	*get_path(t_env *env, char *str)
 
 	i = -1;
 	if (str && *str == 0)
-		return (strdup(str));
-	path = getenvvalue(env, strdup("PATH"));
+		return (ft_strdup(str));
+	path = getenvvalue(env, ft_strdup("PATH"));
 	paths = ft_splitv2(path, ':');
 	free(path);
 	while (paths && paths[++i])
 	{
-		path = ft_strjoin(strdup(paths[i]), strdup("/"));
-		path = ft_strjoin(path, strdup(str));
+		path = ft_strjoin(ft_strdup(paths[i]), ft_strdup("/"));
+		path = ft_strjoin(path, ft_strdup(str));
 		if (!stat(path, &st) && (st.st_mode & S_IXUSR))
 		{
 			free_arg(paths);
@@ -261,7 +262,7 @@ char	*get_path(t_env *env, char *str)
 		free(path);
 	}
 	free_arg(paths);
-	return (strdup(str));
+	return (ft_strdup(str));
 }
 
 char 	*chek_file(char *path, char *p, char *ep)
@@ -284,7 +285,7 @@ char  *file_error(char *path)
 	char		*out;
 
 	p = path;
-	ep = p + strlen(path);
+	ep = p + ft_strlen(path);
 	while (*p == '/')
 		p++;
 	while (1)
@@ -330,20 +331,6 @@ char  *file_error(char *path)
 // 	dup2(old_fd, red->fd);
 // 	close(old_fd);
 // }
-
-
-char	*ft_strdup(char *p, char *pe)
-{
-	size_t	n;
-	char	*s;
-
-	n = (pe - p) + 1;
-	s = malloc(n);
-	if (!s)
-		return (NULL);
-	strlcpy(s, p, n);
-	return (s);
-}
 
 int	str_cmp(char *s1, char *s2)
 {

@@ -6,10 +6,10 @@ int	peek(char **ps, char *es, char *tokn)
 	char	*s;
 	
 	s = *ps;
-	while (s < es && strchr(whitespaces, *s))
+	while (s < es && ft_strchr(whitespaces, *s))
 		s++;
 	*ps = s;
-	return (*s && strchr(tokn, *s));
+	return (*s && ft_strchr(tokn, *s));
 }
 
 size_t	ft_strlen(char *s)
@@ -31,7 +31,7 @@ int	gettoken(char **ps, char *pe, char **start, char **end)
 	char	*s;
 
 	s = *ps;
-	while (s < pe && strchr(whitespaces, *s))
+	while (s < pe && ft_strchr(whitespaces, *s))
 		s++;
 	if (start)
 		*start = s;
@@ -61,7 +61,7 @@ int	gettoken(char **ps, char *pe, char **start, char **end)
 	else
 	{
 		r = 'x';
-		while (s < pe && !strchr("<|> ", *s))
+		while (s < pe && !ft_strchr("<|> ", *s))
 		{
 			c = *s;
 			if (c == '\'' || c == '\"')
@@ -80,7 +80,7 @@ int	gettoken(char **ps, char *pe, char **start, char **end)
 	}
 	if (end)
 		*end = s;
-	while (s < pe && strchr(whitespaces, *s))
+	while (s < pe && ft_strchr(whitespaces, *s))
 		s++;
 	*ps = s;
 	return (r);
@@ -91,7 +91,7 @@ t_cmd	*buildexec(t_env *env)
 	t_exec	*cmd;
 
 	cmd = malloc(sizeof(t_exec));
-	memset(cmd, 0, sizeof(t_exec)); // be carfull in this line;
+	ft_memset(cmd, 0, sizeof(t_exec));
 	cmd->type = EXEC;
 	cmd->env = env;
 	return ((t_cmd *)cmd);
@@ -140,7 +140,7 @@ t_cmd	*parseredir(t_env *env, t_cmd *cmd, char **pb, char *pe)
 			clean_cmd(cmd);
 			return (NULL);
 		}
-		fn = ft_strdup(s, e);
+		fn = ft_strdupv2(s, e);
 		if (tkn == '<')
 			cmd = buildredir(cmd, fn, O_RDONLY, 0);
 		else if (tkn == '>')
@@ -155,7 +155,7 @@ t_cmd	*parseredir(t_env *env, t_cmd *cmd, char **pb, char *pe)
 
 int envonly(char *s1)
 {
-	if (!strchr(s1, '\'') && !strchr(s1, '"'))
+	if (!ft_strchr(s1, '\'') && !ft_strchr(s1, '"'))
 		return (1);
 	return (0);
 }
@@ -175,11 +175,11 @@ char	**append_argv(char **argv, char *arg)
 	v = 0;
 	while (argv && argv[v])
 	{
-		tmp[v] = strdup(argv[v]);
+		tmp[v] = ft_strdup(argv[v]);
 		free(argv[v]);
 		v++;
 	}
-	tmp[v] = strdup(arg);
+	tmp[v] = ft_strdup(arg);
 	tmp[v + 1] = NULL;
 	free(argv);
 	free(arg);
@@ -209,12 +209,11 @@ t_cmd	*parseexec(t_env *env, char **pb, char *ep)
 			break ;
 		if (tkn != 'x')
 			return (NULL);
-		char *s1 = ft_strdup(s, e);
+		char *s1 = ft_strdupv2(s, e);
 		char *s2 = expendenv(env, s1, 0);
-		//if (idx != 0 && strcmp(cmd->argv[idx - 1], "export") != 0 && strcmp(s1, s2) != 0)
 		if (strcmp(s1, s2) != 0 && envonly(s1))
 		{
-			char *s22 = normilize(s2, s2 + strlen(s2));
+			char *s22 = normilize(s2, s2 + ft_strlen(s2));
 			char **s23 = ft_splitv2(s22, ' ');
 			int i = -1;
 			while (s && s23[++i])
@@ -223,7 +222,7 @@ t_cmd	*parseexec(t_env *env, char **pb, char *ep)
 			free(s22);
 		}
 		else
-			cmd->argv = append_argv(cmd->argv, normilize(s2, s2 + strlen(s2)));
+			cmd->argv = append_argv(cmd->argv, normilize(s2, s2 + ft_strlen(s2)));
 		rcmd = parseredir(env, rcmd, pb, ep);
 		free(s1);
 		free(s2);
@@ -408,7 +407,7 @@ int	main(int argc, char *argv[], char *envp[])
 			clear_history();
 			ft_putstr_fd("exit\n", 2);
 			char *tmp;
-			tmp = getenvvalue(env, strdup("?"));
+			tmp = getenvvalue(env, ft_strdup("?"));
 			int  rt = atoi(tmp);
 			free(tmp);
 			clean_env(env);

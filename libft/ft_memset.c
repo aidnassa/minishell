@@ -1,19 +1,22 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   ft_isalpha.c                                       :+:      :+:    :+:   */
+/*   ft_memset.c                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: aidnassa <aidnassa@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/10/22 12:36:25 by aidnassa          #+#    #+#             */
-/*   Updated: 2024/11/01 13:59:46 by aidnassa         ###   ########.fr       */
+/*   Created: 2024/10/22 15:02:16 by aidnassa          #+#    #+#             */
+/*   Updated: 2024/11/13 21:14:06 by aidnassa         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
-#include "header.h"
+#include "../header.h"
 
-int	ft_isalpha(int c)
+void	*ft_memset(void *b, int c, size_t len)
 {
-	if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z'))
-		return (1);
-	return (0);
+	unsigned char	*s;
+
+	s = (unsigned char *)b;
+	while (len--)
+		*s++ = (unsigned char)c;
+	return (b);
 }

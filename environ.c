@@ -81,12 +81,12 @@ t_env	*preenv(char *envp[])
 	new = NULL;
 	if (!envp)
 		return (0);
-	appendenv(&new, newenv(strdup("?"), strdup("0")));
+	appendenv(&new, newenv(ft_strdup("?"), ft_strdup("0")));
 	while (envp && envp[++i])
 	{
 		nv = ft_splitv2(envp[i], '=');
 		if (nv && nv[0] && nv[1])
-			appendenv(&new, newenv(strdup(nv[0]), strdup(nv[1])));
+			appendenv(&new, newenv(ft_strdup(nv[0]), ft_strdup(nv[1])));
 		free_arg(nv);
 	}
 	return (new);
@@ -124,11 +124,11 @@ char	**env_to_arr(t_env *env)
 	arr = malloc(sizeof(char *) * (len + 1));
 	while (++i < len)
 	{
-		arr[i] = strdup(tmp->name);
+		arr[i] = ft_strdup(tmp->name);
 		if (tmp->value)
 		{
-			arr[i] = ft_strjoin(arr[i], strdup("="));
-			arr[i] = ft_strjoin(arr[i], strdup(tmp->value));
+			arr[i] = ft_strjoin(arr[i], ft_strdup("="));
+			arr[i] = ft_strjoin(arr[i], ft_strdup(tmp->value));
 		}
 		tmp = tmp->next;
 	}
@@ -150,7 +150,7 @@ int	updateenv(t_env *env, char *name, char *value)
 		}
 		tmp = tmp->next;
 	}
-	appendenv(&env, newenv(strdup(name), value));
+	appendenv(&env, newenv(ft_strdup(name), value));
 	return (1);
 }
 
@@ -205,7 +205,7 @@ char	*getenvvalue(t_env *env, char *name)
 			free(name);
 			if (!env->value)
 				return (NULL);
-			return (strdup(env->value));
+			return (ft_strdup(env->value));
 		}
 		env = env->next;
 	}
@@ -250,10 +250,10 @@ char   *expendenv(t_env *env, char *argv, int heredoc)
 	   char *tmp2 = tmp;
        while (*tmp)
        {
-               se = strchr(tmp, '$');
+               se = ft_strchr(tmp, '$');
                if (se)
                {
-                       str = ft_strjoin(str, ft_strdup(tmp, se));
+                       str = ft_strjoin(str, ft_strdupv2(tmp, se));
                        char yes = yesno(tmp2, se);
                        sse = se;
                        tmp = ++se;
@@ -266,29 +266,29 @@ char   *expendenv(t_env *env, char *argv, int heredoc)
 						    tmp++;
                        ee = tmp;
 					   if (se == tmp && (*tmp == '\0'|| *tmp == '$'))
-							str = ft_strjoin(str, strdup("$"));
+							str = ft_strjoin(str, ft_strdup("$"));
 					   else if (!heredoc && yes == '\'' && yes != '?')
-					   		str = ft_strjoin(str, ft_strdup(sse, ee));
+					   		str = ft_strjoin(str, ft_strdupv2(sse, ee));
                        else
 					   {
 						if (*se == '?')
 						{
 							tmp++;
-							str = ft_strjoin(str, getenvvalue(env, strdup("?")));
+							str = ft_strjoin(str, getenvvalue(env, ft_strdup("?")));
 						}
 						else
 						{
 							if (!heredoc)
-								str = ft_strjoin(str, strdup("\""));
-							str = ft_strjoin(str, getenvvalue(env, ft_strdup(se, ee)));
+								str = ft_strjoin(str, ft_strdup("\""));
+							str = ft_strjoin(str, getenvvalue(env, ft_strdupv2(se, ee)));
 							if (!heredoc)
-								str = ft_strjoin(str, strdup("\""));
+								str = ft_strjoin(str, ft_strdup("\""));
 						}
 					   }
                }
                else
                {
-                       str = ft_strjoin(str, strdup(tmp));
+                       str = ft_strjoin(str, ft_strdup(tmp));
                        break;
                }
        }
@@ -332,7 +332,7 @@ int	_setenv(t_env *env, char *argv[])
 	while (argv[++i])
 	{
 		tokenenv(argv[i], &name, &end, &value);
-		name = ft_strdup(name, end);
+		name = ft_strdupv2(name, end);
 		if (!validname(name))
 		{
 			err = 1;
@@ -344,8 +344,8 @@ int	_setenv(t_env *env, char *argv[])
 			free(name);
 			continue ;
 		}
-		if (strchr(argv[i], '='))
-			value = strdup(value);
+		if (ft_strchr(argv[i], '='))
+			value = ft_strdup(value);
 		else
 			value = NULL;
 		addenv(env, name, value);

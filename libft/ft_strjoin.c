@@ -1,4 +1,4 @@
-#include "header.h"
+#include "../header.h"
 
 char	*ft_strjoin(char *s1, char *s2)
 {
@@ -9,10 +9,10 @@ char	*ft_strjoin(char *s1, char *s2)
 
 	i = -1;
 	if (!s1)
-		s1 = strdup("");
+		s1 = ft_strdup("");
 	if (!s2)
-		s2 = strdup("");
-	len = strlen(s1) + strlen(s2);
+		s2 = ft_strdup("");
+	len = ft_strlen(s1) + ft_strlen(s2);
 	str = malloc(len + 1);
 	if (!str)
 		return (NULL);

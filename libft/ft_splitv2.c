@@ -9,7 +9,7 @@
 /*   Updated: 2024/11/03 15:54:28 by aidnassa         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
-#include "header.h"
+#include "../header.h"
 
 static int		unleah(char **str, int size)
 {

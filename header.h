@@ -114,13 +114,17 @@ int					envcmd(t_env *env);
 int					unsetcmd(t_env **env, char *argv[]);
 
 // UTILS
+void				*ft_memset(void *b, int c, size_t len);
+char				*ft_strchr(char *s, int c);
+size_t				ft_strlen(char *str);
 char 				*ft_itoa(int nn);
 int					ft_isalnum(int c);
 int					ft_isalpha(int c);
 int					argvlen(char *argv[]);
 void 				free_arg(char **str);
 char				*ft_strjoin(char *s1, char *s2);
-char				*ft_strdup(char *p, char *pe);
+char				*ft_strdupv2(char *p, char *pe);
+char				*ft_strdup(char *s1);
 void 				generate_file(int fd[2], int oflag);
 void				fill_herdoc(t_env *env, int *fd, char *path);
 

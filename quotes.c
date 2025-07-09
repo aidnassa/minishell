@@ -61,7 +61,7 @@ char	*normilize(char *s)
 	char	*rtn;
 
 	i = 0;
-	pe = s + strlen(s);
+	pe = s + ft_strlen(s);
 	len = check(s, pe);
 	if (len == -1)
 	{

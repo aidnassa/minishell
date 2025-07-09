@@ -28,7 +28,7 @@ void	run_red(t_cmd *ast)
 		red->f = expendenv(red->env, red->f, 0);
 		free(old);
 		old = red->f;
-		red->f = normilize(red->f, red->f + strlen(red->f));
+		red->f = normilize(red->f, red->f + ft_strlen(red->f));
 		free(old);
 		fd = open(red->f, red->oflag, 0644);
 		if (file_error(red->f))
@@ -78,7 +78,7 @@ void generate_file(int fd[2], int oflag)
 	static int cnt = 1;
 	char *path;
 
-	path = ft_strjoin(strdup("/tmp/filered"), ft_itoa(cnt));
+	path = ft_strjoin(ft_strdup("/tmp/filered"), ft_itoa(cnt));
 	fd[0] = open(path, oflag, 0644);
 	fd[1] = open(path, oflag, 0644);
 	unlink(path);
@@ -94,10 +94,10 @@ void	fill_herdoc(t_env *env, int *fd, char *path)
 
 	expend = 1;
 	signal(SIGINT, SIG_DFL);
-	if (strchr(path, '\'') || strchr(path, '"'))
+	if (ft_strchr(path, '\'') || ft_strchr(path, '"'))
 	{
 		tmp = path;
-		path = normilize(path, path + strlen(path));
+		path = normilize(path, path + ft_strlen(path));
 		free(tmp);
 		expend = 0;
 	}
@@ -107,7 +107,7 @@ void	fill_herdoc(t_env *env, int *fd, char *path)
 		if (!str || !str_cmp(str, path))
 			break;
 		if (!expend)
-			write(fd[0], str, strlen(str));
+			write(fd[0], str, ft_strlen(str));
 		else
 			expand_herdoc(env, str, fd[0]);
 		write(fd[0], "\n", 1);
@@ -124,6 +124,6 @@ void expand_herdoc(t_env *env, char *str, int fd)
 
 	exp = expendenv(env, str, 1);
 	if (exp)
-		write(fd, exp, strlen(exp));
+		write(fd, exp, ft_strlen(exp));
 	free(exp);
 }

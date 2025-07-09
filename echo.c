@@ -29,16 +29,6 @@ static int	ft_strncmp(const char *s1, const char *s2, size_t n)
 	return (0);
 }
 
-static size_t	ft_strlen(char *str)
-{
-	size_t	len;
-
-	len = 0;
-	while (*(str++) != '\0')
-		len++;
-	return (len);
-}
-
 int	isnflag(char *argv)
 {
 	if (ft_strncmp(argv, "-n", 2))

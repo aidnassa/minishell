@@ -9,7 +9,7 @@
 /*   Updated: 2024/11/13 23:37:06 by aidnassa         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
-#include "header.h"
+#include "../header.h"
 
 static int	get_size(long n)
 {
