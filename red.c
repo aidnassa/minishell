@@ -104,7 +104,7 @@ void	fill_herdoc(t_env *env, int *fd, char *path)
 	while (1)
 	{
 		str = readline(">");
-		if (!str || !ft_ft_strcmp(str, path))
+		if (!str || !ft_strcmp(str, path))
 			break;
 		if (!expend)
 			write(fd[0], str, ft_strlen(str));

@@ -83,7 +83,6 @@ char				*get_path(t_env *env, char *str);
 void				run_pipe(t_cmd *ast);
 void				run_red(t_cmd *ast);
 t_cmd				*buildheredoc(t_cmd *cmd, char **fn, int oflag);
-int					ft_ft_strcmp(char *s1, char *s2);
 void				hundlesignal(int sig);
 char				*normilize(char *s, char *ep);
 void				ft_putstr_fd(char *s, int fd);
@@ -114,8 +113,8 @@ int					envcmd(t_env *env);
 int					unsetcmd(t_env **env, char *argv[]);
 
 // UTILS
-int					ft_ft_strcmp(char *s1, char *s2);
-int					ft_atoi(const char *str);
+int					ft_strcmp(char *s1, char *s2);
+int					ft_atoi(char *str);
 void				*ft_memset(void *b, int c, size_t len);
 char				*ft_strchr(char *s, int c);
 size_t				ft_strlen(char *str);
