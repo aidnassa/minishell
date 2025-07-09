@@ -471,6 +471,5 @@ void hundl_sig(t_env *env)
 		else
 			updateenv(env, "?", ft_itoa(WTERMSIG(nmb) + 128));
 	}
-	printf("***\n");
 	nmb = 0;
 }
