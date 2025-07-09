@@ -7,19 +7,19 @@ static int execute_builtin(t_exec *exec)
 	int	status;
 	
 	status = -1;
-	if (!strcmp(exec->argv[0], "echo"))
+	if (!ft_strcmp(exec->argv[0], "echo"))
 		status = echocmd(exec->argv);
-	else if (!strcmp(exec->argv[0], "export"))
+	else if (!ft_strcmp(exec->argv[0], "export"))
 		status = exportcmd(exec->env, exec->argv);
-	else if (!strcmp(exec->argv[0], "unset"))
+	else if (!ft_strcmp(exec->argv[0], "unset"))
 		status = unsetcmd(&exec->env, exec->argv);
-	else if (!strcmp(exec->argv[0], "env"))
+	else if (!ft_strcmp(exec->argv[0], "env"))
 		status = envcmd(exec->env);
-	else if (!strcmp(exec->argv[0], "exit"))
+	else if (!ft_strcmp(exec->argv[0], "exit"))
 		status = exitcmd(exec->argv);
-	else if (!strcmp(exec->argv[0], "cd"))
+	else if (!ft_strcmp(exec->argv[0], "cd"))
 		status = cdcmd(exec->env, exec->argv);
-	else if (!strcmp(exec->argv[0], "pwd"))
+	else if (!ft_strcmp(exec->argv[0], "pwd"))
 		status = pwdcmd();
 	return (status);
 }
@@ -101,7 +101,7 @@ int isbuiltin(t_cmd *ast)
 	if (!exec || !exec->argv)
 		return (bi);
     argv = exec->argv[0];
-    if (!strcmp(argv, "pwd") || !strcmp(argv, "echo") || !strcmp(argv, "cd") || !strcmp(argv, "env") || !strcmp(argv, "export") || !strcmp(argv, "exit") || !strcmp(argv, "unset"))
+    if (!ft_strcmp(argv, "pwd") || !ft_strcmp(argv, "echo") || !ft_strcmp(argv, "cd") || !ft_strcmp(argv, "env") || !ft_strcmp(argv, "export") || !ft_strcmp(argv, "exit") || !ft_strcmp(argv, "unset"))
         bi = 1;
     return (bi);
 }

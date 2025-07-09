@@ -211,7 +211,7 @@ t_cmd	*parseexec(t_env *env, char **pb, char *ep)
 			return (NULL);
 		char *s1 = ft_strdupv2(s, e);
 		char *s2 = expendenv(env, s1, 0);
-		if (strcmp(s1, s2) != 0 && envonly(s1))
+		if (ft_strcmp(s1, s2) != 0 && envonly(s1))
 		{
 			char *s22 = normilize(s2, s2 + ft_strlen(s2));
 			char **s23 = ft_splitv2(s22, ' ');
@@ -408,7 +408,7 @@ int	main(int argc, char *argv[], char *envp[])
 			ft_putstr_fd("exit\n", 2);
 			char *tmp;
 			tmp = getenvvalue(env, ft_strdup("?"));
-			int  rt = atoi(tmp);
+			int  rt = ft_atoi(tmp);
 			free(tmp);
 			clean_env(env);
 			exit(rt % 256);

@@ -118,19 +118,19 @@ int execute_buitin(t_exec *exec)
 	int	status;
 	
 	status = -1;
-	if (!strcmp(exec->argv[0], "echo"))
+	if (!ft_strcmp(exec->argv[0], "echo"))
 		status = echocmd(exec->argv);
-	else if (!strcmp(exec->argv[0], "export"))
+	else if (!ft_strcmp(exec->argv[0], "export"))
 		status = exportcmd(exec->env, exec->argv);
-	else if (!strcmp(exec->argv[0], "unset"))
+	else if (!ft_strcmp(exec->argv[0], "unset"))
 		status = unsetcmd(&exec->env, exec->argv);
-	else if (!strcmp(exec->argv[0], "env"))
+	else if (!ft_strcmp(exec->argv[0], "env"))
 		status = envcmd(exec->env);
-	else if (!strcmp(exec->argv[0], "exit"))
+	else if (!ft_strcmp(exec->argv[0], "exit"))
 		status = exitcmd(exec->argv);
-	else if (!strcmp(exec->argv[0], "cd"))
+	else if (!ft_strcmp(exec->argv[0], "cd"))
 		status = cdcmd(exec->env, exec->argv);
-	else if (!strcmp(exec->argv[0], "pwd"))
+	else if (!ft_strcmp(exec->argv[0], "pwd"))
 		status = pwdcmd();
 	return (status);
 }
@@ -332,21 +332,6 @@ char  *file_error(char *path)
 // 	close(old_fd);
 // }
 
-int	str_cmp(char *s1, char *s2)
-{
-	int	i;
-
-	i = 0;
-	if (!s1 || !s2)
-		return (1);
-	while (s1[i] && s2[i])
-	{
-		if (s1[i] != s2[i])
-			return (1);
-		i++;
-	}
-	return (s1[i] - s2[i]);
-}
 void	hundlesignal(int sig)
 {
 	if (sig == SIGINT)

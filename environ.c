@@ -142,7 +142,7 @@ int	updateenv(t_env *env, char *name, char *value)
 	tmp = env;
 	while (tmp)
 	{
-		if (!strcmp(tmp->name, name))
+		if (!ft_strcmp(tmp->name, name))
 		{
 			free(tmp->value);
 			tmp->value = value;
@@ -178,7 +178,7 @@ int	tokendol(char **name, char **p, char **pe)
 	char	c;
 
 	f = 0;
-	if (strlen(*name) > 1 && *name[0] == '$')
+	if (ft_strlen(*name) > 1 && *name[0] == '$')
 	{
 		f = 1;
 		*p = ++(*name);
@@ -200,7 +200,7 @@ char	*getenvvalue(t_env *env, char *name)
 {
 	while (env)
 	{
-		if (strcmp(env->name, name) == 0)
+		if (ft_strcmp(env->name, name) == 0)
 		{
 			free(name);
 			if (!env->value)
@@ -302,7 +302,7 @@ void	addenv(t_env *env, char *name, char *value)
 	env2 = env;
 	while (env2)
 	{
-		if (strcmp(env2->name, name) == 0)
+		if (ft_strcmp(env2->name, name) == 0)
 		{
 			free(name);	
 			if (!value) // if value is NULL, and the env already have a not NULL value; just return 
@@ -364,7 +364,7 @@ void	delenv(t_env **env, char *name)
 	while (tmp)
 	{
 		next = tmp->next;
-		if (strcmp(tmp->name, name) == 0)
+		if (ft_strcmp(tmp->name, name) == 0)
 		{
 			if (tmp == prev)
 			{
