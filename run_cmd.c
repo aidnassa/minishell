@@ -194,6 +194,7 @@ void	error_cmd(char *path)
 	}
 	ft_putstr_fd(path, 2);
 	ft_putstr_fd(out, 2);
+	free(path);
 	if (out == ERRCMD || out == ERRNOENT)
 		exit(127);
 	exit(126);
@@ -203,6 +204,7 @@ void	run_exec(t_cmd *ast)
 {
 	int		status;
 	char	*path;
+	char 	**envp 
 	t_exec	*exec;
 
 	exec = (t_exec *)ast;
@@ -217,7 +219,9 @@ void	run_exec(t_cmd *ast)
 		path = get_path(ast->env, exec->argv[0]);
 	free(exec->argv[0]);
 	exec->argv[0] = path;
-	execve(path, exec->argv, env_to_arr(ast->env));
+	envp = env_to_arr(ast->env);
+	execve(path, exec->argv, envp);
+	free_arg(envp);
 	error_cmd(path);
 }
 void free_arg(char **str)
