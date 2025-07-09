@@ -406,7 +406,7 @@ int	main(int argc, char *argv[], char *envp[])
 		if (!s)
 		{
 			clear_history();
-			printf("exit\n");
+			ft_putstr_fd("exit\n", 2);
 			char *tmp;
 			tmp = getenvvalue(env, strdup("?"));
 			int  rt = atoi(tmp);
