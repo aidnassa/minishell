@@ -2,7 +2,7 @@
 
 static void	run_cmd_b(t_cmd *ast);
 
-static int execute_builtin(t_exec *exec)
+static int execute_builtin(t_exec *exec, int child)
 {
 	int	status;
 	
@@ -16,7 +16,7 @@ static int execute_builtin(t_exec *exec)
 	else if (!ft_strcmp(exec->argv[0], "env"))
 		status = envcmd(exec->env);
 	else if (!ft_strcmp(exec->argv[0], "exit"))
-		status = exitcmd(exec->argv);
+		status = exitcmd(exec->argv, child);
 	else if (!ft_strcmp(exec->argv[0], "cd"))
 		status = cdcmd(exec->env, exec->argv);
 	else if (!ft_strcmp(exec->argv[0], "pwd"))
@@ -33,7 +33,7 @@ static int	run_exec_b(t_cmd *ast)
 	exec = (t_exec *)ast;
 	if (!exec->argv[0])
 		return (-1);
-	status = execute_builtin(exec);
+	status = execute_builtin(exec, 0);
     updateenv(exec->env, "?", ft_itoa(status % 256));
     return (status);
 }

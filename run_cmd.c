@@ -113,7 +113,7 @@ void	run_pipe(t_cmd *ast)
 
 
 
-int execute_buitin(t_exec *exec)
+int execute_buitin(t_exec *exec, int child)
 {
 	int	status;
 	
@@ -127,7 +127,7 @@ int execute_buitin(t_exec *exec)
 	else if (!ft_strcmp(exec->argv[0], "env"))
 		status = envcmd(exec->env);
 	else if (!ft_strcmp(exec->argv[0], "exit"))
-		status = exitcmd(exec->argv);
+		status = exitcmd(exec->argv, child);
 	else if (!ft_strcmp(exec->argv[0], "cd"))
 		status = cdcmd(exec->env, exec->argv);
 	else if (!ft_strcmp(exec->argv[0], "pwd"))
@@ -211,7 +211,7 @@ void	run_exec(t_cmd *ast)
 	exec = (t_exec *)ast;
 	if (!exec || !exec->argv)
 		exit(0);
-	status = execute_buitin(exec);
+	status = execute_buitin(exec, 1);
 	if (status != -1)
 		exit(status);
 	if (ft_strchr(exec->argv[0], '/') || (exec->argv[0][0] == '.'))

@@ -107,7 +107,7 @@ void 				expand_herdoc(t_env *env, char *str, int fd);
 int					pwdcmd();
 int					cdcmd(t_env *env, char *argv[]);
 int					echocmd(char *argv[]);
-int					exitcmd(char *argv[]);
+int					exitcmd(char *argv[], int child);
 int					exportcmd(t_env *env, char *argv[]);
 int					envcmd(t_env *env);
 int					unsetcmd(t_env **env, char *argv[]);

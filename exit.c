@@ -54,7 +54,7 @@ long	getstatus(char *argv, int *err)
 
 // FIX: numeric argument first then too many argument
 // when both error take place
-int	exitcmd(char *argv[])
+int	exitcmd(char *argv[], int child)
 {
 	int		argc;
 	int		err;
@@ -62,8 +62,8 @@ int	exitcmd(char *argv[])
 
 	err = 0;
 	argc = argvlen(argv);
-
-	ft_putstr_fd("exit\n", 2);
+	if (!child)
+		ft_putstr_fd("exit\n", 2);
 	if (argc == 1)
 		exit(0);
 	status = getstatus(argv[1], &err);

@@ -383,11 +383,49 @@ t_cmd	*parseline(t_env *env, char *s)
 	return (cmd);
 }
 
+char *ft_readline(t_env *env)
+{
+	char	*s;
+	signal(SIGINT, hundlesignal);
+	if (WTERMSIG(nmb))
+		hundl_sig(env);
+	s = readline("$ ");
+	if (WTERMSIG(nmb))
+		hundl_sig(env);
+	return (s);
+}
+
+void	empty_line(t_env *env)
+{
+	int		rt;
+	char	*tmp;
+
+	clear_history();
+	ft_putstr_fd("exit\n", 2);
+	tmp = getenvvalue(env, ft_strdup("?"));
+	rt = ft_atoi(tmp);
+	free(tmp);
+	clean_env(env);
+	exit(rt % 256);	
+}
+
+void	parse_and_execute(t_env *env, char *s)
+{
+	t_cmd	*ast;
+
+	ast = parseline(env, s);
+	if (!ast)
+		return ;
+	if (ast->type != PIPE)
+		run_cmd_solo(ast);
+	else
+		run_cmd(ast);
+	clean_cmd(ast);
+}
 int	main(int argc, char *argv[], char *envp[])
 {
 	char	*s;
 	t_env	*env;
-	t_cmd	*ast;
 
 	(void)argc;
 	(void)argv;
@@ -396,37 +434,13 @@ int	main(int argc, char *argv[], char *envp[])
 	signal(SIGQUIT, SIG_IGN);
 	while (1)
 	{
-		signal(SIGINT, hundlesignal);
-		if (WTERMSIG(nmb))
-		hundl_sig(env);
-	s = readline("$ ");
-	if (WTERMSIG(nmb))
-	hundl_sig(env);
+		s = ft_readline(env);
 		if (!s)
-		{
-			clear_history();
-			ft_putstr_fd("exit\n", 2);
-			char *tmp;
-			tmp = getenvvalue(env, ft_strdup("?"));
-			int  rt = ft_atoi(tmp);
-			free(tmp);
-			clean_env(env);
-			exit(rt % 256);
-		}
+			empty_line(env);
 		else if (s[0])
 		{
 			add_history(s);
-			ast = parseline(env, s);
-			if (!ast)
-			{
-				free(s);
-				continue;
-			}
-			if (ast->type != PIPE)
-				run_cmd_solo(ast);
-			else
-				run_cmd(ast);
-			clean_cmd(ast);
+			parse_and_execute(env, s);
 		}
 		free(s);
 	}
