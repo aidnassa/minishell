@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   init_utils.c                                       :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: aqrafi <aqrafi@student.42.fr>              +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/07/10 21:39:19 by aqrafi            #+#    #+#             */
+/*   Updated: 2025/07/10 21:40:20 by aqrafi           ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "../header.h"
 
 int	tokendol(char **name, char **p, char **pe)
@@ -68,7 +80,6 @@ char	**env_to_arr(t_env *env)
 	i = -1;
 	len = envlen(env);
 	tmp = env->next;
-	;
 	arr = malloc(sizeof(char *) * (len + 1));
 	while (++i < len)
 	{

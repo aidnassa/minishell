@@ -6,7 +6,7 @@
 /*   By: aqrafi <aqrafi@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/10 17:07:57 by aqrafi            #+#    #+#             */
-/*   Updated: 2025/07/10 20:37:43 by aqrafi           ###   ########.fr       */
+/*   Updated: 2025/07/10 21:42:32 by aqrafi           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,8 +38,7 @@ t_cmd	*buildheredoc(t_cmd *cmd, char **path, int oflag)
 	{
 		g_sig = status;
 		close(fd[1]);
-		clean_cmd(cmd);
-		return (NULL);
+		return (clean_cmd(cmd), NULL);
 	}
 	return (buildredir(cmd, *path, oflag, fd[1]));
 }

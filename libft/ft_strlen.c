@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   ft_strlen.c                                        :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: aqrafi <aqrafi@student.42.fr>              +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/07/10 21:56:12 by aqrafi            #+#    #+#             */
+/*   Updated: 2025/07/10 21:56:40 by aqrafi           ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "../header.h"
 
 size_t	ft_strlen(char *str)
@@ -5,8 +17,8 @@ size_t	ft_strlen(char *str)
 	size_t	len;
 
 	len = 0;
-    if (!str)
-        return (len);
+	if (!str)
+		return (len);
 	while (str[len] != '\0')
 		len++;
 	return (len);

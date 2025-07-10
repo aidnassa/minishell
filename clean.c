@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   clean.c                                            :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: aqrafi <aqrafi@student.42.fr>              +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/07/10 21:26:21 by aqrafi            #+#    #+#             */
+/*   Updated: 2025/07/10 21:27:15 by aqrafi           ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "header.h"
 
 void	clean_cmd(t_cmd *cmd);
@@ -25,6 +37,7 @@ void	clean_env(t_env *env)
 	}
 	env = NULL;
 }
+
 void	clean_exec(t_exec *exec)
 {
 	int	i;
@@ -55,7 +68,6 @@ void	clean_cmd(t_cmd *cmd)
 {
 	if (!cmd)
 		return ;
-	//printf("... calling clean_cmd: [%p]\n", cmd);
 	if (cmd->type == EXEC)
 		clean_exec((t_exec *)cmd);
 	else if (cmd->type == REDIR)

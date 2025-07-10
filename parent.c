@@ -6,7 +6,7 @@
 /*   By: aqrafi <aqrafi@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/10 20:34:30 by aqrafi            #+#    #+#             */
-/*   Updated: 2025/07/10 20:44:42 by aqrafi           ###   ########.fr       */
+/*   Updated: 2025/07/10 21:32:50 by aqrafi           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,6 +35,7 @@ static int	execute_builtin(t_exec *exec, int child)
 		status = pwdcmd();
 	return (status);
 }
+
 static int	run_exec_b(t_cmd *ast)
 {
 	int		status;
@@ -49,6 +50,7 @@ static int	run_exec_b(t_cmd *ast)
 	updateenv(exec->env, "?", ft_itoa(status % 256));
 	return (status);
 }
+
 void	run_red_b(t_cmd *ast)
 {
 	t_redir	*red;
@@ -75,6 +77,7 @@ void	run_red_b(t_cmd *ast)
 	dup2(old_fd, red->fd);
 	close(old_fd);
 }
+
 static void	run_cmd_b(t_cmd *ast)
 {
 	if (!ast)

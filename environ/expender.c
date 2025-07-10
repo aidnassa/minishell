@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   expender.c                                         :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: aqrafi <aqrafi@student.42.fr>              +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/07/10 21:38:05 by aqrafi            #+#    #+#             */
+/*   Updated: 2025/07/10 21:38:44 by aqrafi           ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "../header.h"
 
 char	yesno(char *tmp, char *se)
@@ -37,7 +49,8 @@ void	process_dollar_helper(t_env *env, t_ah *ah, char **tmp, char **str)
 			*str = ft_strjoin(*str, ft_strdup("\""));
 	}
 }
-void process_dollar(t_env *env, t_ah *ah, char **tmp, char **str)
+
+void	process_dollar(t_env *env, t_ah *ah, char **tmp, char **str)
 {
 	int		yes;
 	char	*sse;
@@ -50,12 +63,12 @@ void process_dollar(t_env *env, t_ah *ah, char **tmp, char **str)
 	if (*(ah->se) && (*(ah->se) >= '0' && *(ah->se) <= '9'))
 	{
 		(*tmp)++;
-		return;
+		return ;
 	}
 	while (*tmp[0] && (ft_isalpha(*tmp[0]) || *tmp[0] == '_'))
 		(*tmp)++;
 	ah->ee = *tmp;
-	if (ah->se == *tmp && (*tmp[0] == '\0'|| *tmp[0] == '$'))
+	if (ah->se == *tmp && (*tmp[0] == '\0' || *tmp[0] == '$'))
 		*str = ft_strjoin(*str, ft_strdup("$"));
 	else if (!ah->heredoc && yes == '\'' && yes != '?')
 		*str = ft_strjoin(*str, ft_strdupv2(sse, ah->ee));
@@ -65,25 +78,25 @@ void process_dollar(t_env *env, t_ah *ah, char **tmp, char **str)
 
 char	*expendenv(t_env *env, char *argv, int heredoc)
 {
-       char *tmp;
-       char *str;
-	   t_ah	ah;
+	char	*tmp;
+	char	*str;
+	t_ah	ah;
 
-		str = NULL;
-		ah.heredoc = heredoc;
-		ah.argv = argv;
-		ah.se = NULL;
-		ah.ee = NULL;
-       tmp = argv;
-       while (!tmp || *tmp)
-       {
-            if (ft_strchr(tmp, '$'))
-				process_dollar(env, &ah, &tmp, &str);
-            else
-            {
-				str = ft_strjoin(str, ft_strdup(tmp));
-				break;
-			}
-       }
-       return (str);
+	str = NULL;
+	ah.heredoc = heredoc;
+	ah.argv = argv;
+	ah.se = NULL;
+	ah.ee = NULL;
+	tmp = argv;
+	while (!tmp || *tmp)
+	{
+		if (ft_strchr(tmp, '$'))
+			process_dollar(env, &ah, &tmp, &str);
+		else
+		{
+			str = ft_strjoin(str, ft_strdup(tmp));
+			break ;
+		}
+	}
+	return (str);
 }

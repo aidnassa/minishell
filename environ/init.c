@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   init.c                                             :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: aqrafi <aqrafi@student.42.fr>              +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/07/10 21:38:52 by aqrafi            #+#    #+#             */
+/*   Updated: 2025/07/10 21:39:14 by aqrafi           ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "../header.h"
 
 t_env	*newenv(char *name, char *value)
@@ -56,6 +68,7 @@ void	delenv(t_env **env, char *name)
 		tmp = next;
 	}
 }
+
 void	addenv(t_env *env, char *name, char *value)
 {
 	t_env	*env2;

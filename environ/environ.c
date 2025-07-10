@@ -6,7 +6,7 @@
 /*   By: aqrafi <aqrafi@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/11 13:27:10 by aidnassa          #+#    #+#             */
-/*   Updated: 2025/07/05 22:47:28 by aqrafi           ###   ########.fr       */
+/*   Updated: 2025/07/10 21:37:56 by aqrafi           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -49,7 +49,6 @@ t_env	*preenv(char *envp[])
 	}
 	return (new);
 }
-
 
 int	updateenv(t_env *env, char *name, char *value)
 {

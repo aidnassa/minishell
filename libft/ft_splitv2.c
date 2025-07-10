@@ -1,93 +1,114 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   ft_split.c                                         :+:      :+:    :+:   */
+/*   ft_splitv2.c                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: aidnassa <aidnassa@student.1337.ma>        +#+  +:+       +#+        */
+/*   By: aqrafi <aqrafi@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/10/28 19:08:08 by aidnassa          #+#    #+#             */
-/*   Updated: 2024/11/03 15:54:28 by aidnassa         ###   ########.fr       */
+/*   Created: 2025/07/10 21:51:03 by aqrafi            #+#    #+#             */
+/*   Updated: 2025/07/10 21:53:36 by aqrafi           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
+
 #include "../header.h"
 
-static int		unleah(char **str, int size)
-{
-	while (size--)
-		free(str[size]);
-	return (-1);
-}
-
-static int		count_words(const char *str, char charset)
+static int	count_word(const char *s, char c)
 {
 	int	i;
-	int	words;
-
-	words = 0;
-	i = 0;
-	while (str[i] != '\0')
-	{
-		if ((str[i + 1] == charset || str[i + 1] == '\0') == 1
-				&& (str[i] == charset || str[i] == '\0') == 0)
-			words++;
-		i++;
-	}
-	return (words);
-}
-
-static void		write_word(char *dest, const char *from, char charset)
-{
-	int	i;
+	int	cont;
 
 	i = 0;
-	while ((from[i] == charset || from[i] == '\0') == 0)
+	cont = 0;
+	while (s[i] != '\0')
 	{
-		dest[i] = from[i];
-		i++;
-	}
-	dest[i] = '\0';
-}
-
-static int		write_split(char **split, const char *str, char charset)
-{
-	int		i;
-	int		j;
-	int		word;
-
-	word = 0;
-	i = 0;
-	while (str[i] != '\0')
-	{
-		if ((str[i] == charset || str[i] == '\0') == 1)
+		while (s[i] == c)
 			i++;
-		else
-		{
-			j = 0;
-			while ((str[i + j] == charset || str[i + j] == '\0') == 0)
-				j++;
-			if ((split[word] = (char*)malloc(sizeof(char) * (j + 1))) == NULL)
-				return (unleah(split, word - 1));
-			write_word(split[word], str + i, charset);
-			i += j;
-			word++;
-		}
+		if (s[i] != c && s[i])
+			cont++;
+		while (s[i] != c && s[i])
+			i++;
 	}
-	return (0);
+	return (cont);
 }
 
-char			**ft_splitv2(const char *str, char c)
+char	**freeallv2(char **str, int j)
 {
-	char	**res;
-	int		words;
+	int	i;
 
+	i = 0;
+	while (i < j)
+	{
+		free(str[i]);
+		i++;
+	}
+	free(str);
+	return (NULL);
+}
+
+static char	**alloc_s(const char *s, char c, int cnt)
+{
+	char	**str;
+	int		len;
+	int		j;
+
+	j = 0;
+	str = (char **)malloc(sizeof(char *) * (cnt + 1));
 	if (!str)
 		return (NULL);
-	words = count_words(str, c);
-	if ((res = (char**)malloc(sizeof(char*) * (words + 1))) == NULL)
-		return (NULL);
-	res[words] = 0;
-	if (write_split(res, str, c) == -1)
-		return (NULL);
-	return (res);
+	while (j < cnt)
+	{
+		len = 0;
+		while (*s == c)
+			s++;
+		while (*s && *s != c)
+		{
+			len++;
+			s++;
+		}
+		str[j] = (char *)malloc(sizeof(char) * (len + 1));
+		if (!str[j])
+			return (freeallv2(str, j));
+		j++;
+	}
+	str[cnt] = NULL;
+	return (str);
 }
 
+static char	**copy_s(char **str, const char *s, char c, int cnt)
+{
+	int	j;
+	int	f;
+
+	j = 0;
+	while (j < cnt)
+	{
+		f = 0;
+		while (*s == c)
+			s++;
+		while (*s && *s != c)
+		{
+			str[j][f++] = *s;
+			s++;
+		}
+		str[j][f] = '\0';
+		j++;
+	}
+	return (str);
+}
+
+char	**ft_splitv2(char const *s, char c)
+{
+	char	**str;
+	int		cnt;
+	int		j;
+
+	if (!s)
+		return (NULL);
+	j = 0;
+	cnt = count_word(s, c);
+	str = alloc_s(s, c, cnt);
+	if (!str)
+		return (NULL);
+	str = copy_s(str, s, c, cnt);
+	return (str);
+}

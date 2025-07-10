@@ -1,8 +1,18 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   main.c                                             :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: aqrafi <aqrafi@student.42.fr>              +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/07/10 21:32:03 by aqrafi            #+#    #+#             */
+/*   Updated: 2025/07/10 21:32:04 by aqrafi           ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "header.h"
 
-int				g_sig;
-
-
+int		g_sig;
 
 t_cmd	*parseline(t_env *env, char *s)
 {
@@ -54,6 +64,7 @@ void	parse_and_execute(t_env *env, char *s)
 		run_cmd(ast);
 	clean_cmd(ast);
 }
+
 int	main(int argc, char *argv[], char *envp[])
 {
 	char	*s;
@@ -78,4 +89,3 @@ int	main(int argc, char *argv[], char *envp[])
 	}
 	return (0);
 }
-

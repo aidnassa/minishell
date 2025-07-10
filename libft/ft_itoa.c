@@ -13,7 +13,7 @@
 
 static int	get_size(long n)
 {
-	int		size;
+	int	size;
 
 	size = 0;
 	if (n <= 0)

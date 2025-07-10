@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   gettoken.c                                         :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: aqrafi <aqrafi@student.42.fr>              +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/07/10 21:57:14 by aqrafi            #+#    #+#             */
+/*   Updated: 2025/07/10 21:57:35 by aqrafi           ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "../header.h"
 
 static void	set_end_and_skip(char **end, char **s, char *pe)
@@ -50,6 +62,7 @@ static int	handle_word(char **s, char *pe, int *r)
 	}
 	return (1);
 }
+
 int	gettoken(char **ps, char *pe, char **start, char **end)
 {
 	int		r;
