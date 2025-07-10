@@ -68,7 +68,7 @@ void	process_dollar(t_env *env, t_ah *ah, char **tmp, char **str)
 	while (*tmp[0] && (ft_isalpha(*tmp[0]) || *tmp[0] == '_'))
 		(*tmp)++;
 	ah->ee = *tmp;
-	if (ah->se == *tmp && (*tmp[0] == '\0' || *tmp[0] == '$'))
+	if (ah->se == *tmp && *tmp[0] != '?' && (*tmp[0] == '\0' || (!ft_isalpha(*tmp[0]) && *tmp[0] != '_')))
 		*str = ft_strjoin(*str, ft_strdup("$"));
 	else if (!ah->heredoc && yes == '\'' && yes != '?')
 		*str = ft_strjoin(*str, ft_strdupv2(sse, ah->ee));
