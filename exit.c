@@ -52,8 +52,6 @@ long	getstatus(char *argv, int *err)
 	return ((status * signe) % 256);
 }
 
-// FIX: numeric argument first then too many argument
-// when both error take place
 int	exitcmd(char *argv[], int child)
 {
 	int		argc;

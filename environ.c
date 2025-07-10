@@ -305,7 +305,7 @@ void	addenv(t_env *env, char *name, char *value)
 		if (ft_strcmp(env2->name, name) == 0)
 		{
 			free(name);	
-			if (!value) // if value is NULL, and the env already have a not NULL value; just return 
+			if (!value)
 				return ;
 			free(env2->value);
 			env2->value = value;
@@ -317,6 +317,19 @@ void	addenv(t_env *env, char *name, char *value)
 	while (env2->next)
 		env2 = env2->next;
 	env2->next = newenv(name, value);
+}
+
+void	err_ident(char *name, char *value, char *es)
+{
+	ft_putstr_fd("export: `", 2);
+	ft_putstr_fd(name, 2);
+	if (es)
+	{
+		ft_putstr_fd("=", 2);
+		ft_putstr_fd(value, 2);
+	}
+	ft_putstr_fd("': not a valid identifier\n", 2);
+	free(name);
 }
 
 int	_setenv(t_env *env, char *argv[])
@@ -336,12 +349,7 @@ int	_setenv(t_env *env, char *argv[])
 		if (!validname(name))
 		{
 			err = 1;
-			ft_putstr_fd("export: `", 2);
-			ft_putstr_fd(name, 2);
-			ft_putstr_fd("=", 2);
-			ft_putstr_fd(value, 2);
-			ft_putstr_fd("': not a valid identifier\n", 2);
-			free(name);
+			err_ident(name, value, ft_strchr(argv[i], '='));
 			continue ;
 		}
 		if (ft_strchr(argv[i], '='))

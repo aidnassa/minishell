@@ -78,13 +78,22 @@ void	error(char *path)
 	ft_putstr_fd(out, 2);
 	free(tmp);
 }
+static void	update_pwd(t_env *env)
+{
+	char	*oldpwd;
+	char	pwd[PATH_MAX];
+
+	oldpwd = getenvvalue(env, ft_strdup("PWD"));
+	getcwd(pwd, PATH_MAX);
+	updateenv(env, "OLDPWD", oldpwd);
+	updateenv(env, "PWD", ft_strdup(pwd));
+}
+
 int	cdcmd(t_env *env, char *argv[])
 {
 	int		err;
 	int		argc;
 	char	*home;
-	char	*oldpwd;
-	char	pwd[PATH_MAX];
 
 	home = NULL;
 	argc = argvlen(argv);
@@ -103,13 +112,7 @@ int	cdcmd(t_env *env, char *argv[])
 	else
 		err = chdir(argv[1]);
 	if (err)
-	{
-		error(argv[1]);
-		return (free(home), 1);
-	}
-	oldpwd = getenvvalue(env, ft_strdup("PWD"));
-	getcwd(pwd, PATH_MAX);
-	updateenv(env, "OLDPWD", oldpwd);
-	updateenv(env, "PWD", ft_strdup(pwd));
+		return (error(argv[1]), free(home), 1);
+	update_pwd(env);
 	return (free(home), 0);
 }
