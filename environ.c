@@ -247,14 +247,13 @@ char   *expendenv(t_env *env, char *argv, int heredoc)
 	    if (*argv == 0)
                return (str);
        tmp = argv;
-	   char *tmp2 = tmp;
        while (*tmp)
        {
                se = ft_strchr(tmp, '$');
                if (se)
                {
                        str = ft_strjoin(str, ft_strdupv2(tmp, se));
-                       char yes = yesno(tmp2, se);
+                       char yes = yesno(argv, se);
                        sse = se;
                        tmp = ++se;
 					   if (*se && *se >= '0' && *se <= '9')
