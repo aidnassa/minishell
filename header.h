@@ -111,6 +111,10 @@ int					updateenv(t_env *env, char *name, char *value);
 char				*expendenv(t_env *env, char *argv, int heredoc);
 char				**env_to_arr(t_env *env);
 void 				expand_herdoc(t_env *env, char *str, int fd);
+t_env				*newenv(char *name, char *value);
+void				addenv(t_env *env, char *name, char *value);
+void				listenv(t_env *env);
+void				delenv(t_env **env, char *name);
 
 
 // BUILT-IN
@@ -141,6 +145,7 @@ void				fill_herdoc(t_env *env, int *fd, char *path , char *tmp);
 void 				end_fill(char *path, char *str);
 void				walkme(char *path, char **ep, char *end);
 void				error_cmd(char *path);
+int					validname(char *name);
 char				*skip_whitespaces(char *str);
 
 //sig
