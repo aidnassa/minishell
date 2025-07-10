@@ -23,7 +23,7 @@
 # define ERRPERM ": Permission denied\n"
 # define ERRCMD ": command not found\n"
 
-// int nmb;
+// int g_sig;
 
 typedef struct s_env
 {
@@ -91,8 +91,10 @@ int					run_built_in(t_cmd *ast, int child);
 void				run_cmd_solo(t_cmd *ast);
 void 				run_right(t_cmd *ast);
 void				run_cmd2(t_cmd *ast);
-
-
+void    			pipe_exec(t_cmd *cmd, int *pfd, int fd);
+void    			hundle_error(char *path, char *out);
+void 				expand_red(char *file ,t_env *env, int oflag);
+void 				swap_fd(int *fd, int *rfd);
 
 // ENVIREMENT
 t_env				*preenv(char *envp[]);
@@ -127,8 +129,8 @@ char				*ft_strjoin(char *s1, char *s2);
 char				*ft_strdupv2(char *p, char *pe);
 char				*ft_strdup(char *s1);
 void 				generate_file(int fd[2], int oflag);
-void				fill_herdoc(t_env *env, int *fd, char *path);
-
+void				fill_herdoc(t_env *env, int *fd, char *path , char *tmp);
+void 				end_fill(char *path, char *str);
 //sig
 void hundl_sig(t_env *env);
 

@@ -2,10 +2,10 @@
 
 static void	run_cmd_b(t_cmd *ast);
 
-static int execute_builtin(t_exec *exec, int child)
+static int	execute_builtin(t_exec *exec, int child)
 {
 	int	status;
-	
+
 	status = -1;
 	if (!ft_strcmp(exec->argv[0], "echo"))
 		status = echocmd(exec->argv);
@@ -34,14 +34,15 @@ static int	run_exec_b(t_cmd *ast)
 	if (!exec->argv[0])
 		return (-1);
 	status = execute_builtin(exec, 0);
-    updateenv(exec->env, "?", ft_itoa(status % 256));
-    return (status);
+	updateenv(exec->env, "?", ft_itoa(status % 256));
+	return (status);
 }
 static void	run_red_b(t_cmd *ast)
 {
 	t_redir	*red;
 	int		fd;
 	int		old_fd;
+	char	*old;
 
 	red = (t_redir *)ast;
 	if (red->f == NULL)
@@ -51,7 +52,7 @@ static void	run_red_b(t_cmd *ast)
 	}
 	else
 	{
-		char *old = red->f;
+		old = red->f;
 		red->f = expendenv(red->env, red->f, 0);
 		free(old);
 		old = red->f;
@@ -84,32 +85,34 @@ static void	run_cmd_b(t_cmd *ast)
 		run_red_b(ast);
 }
 
-int isbuiltin(t_cmd *ast)
+int	isbuiltin(t_cmd *ast)
 {
-    int     bi;
-    char    *argv;
-    t_exec  *exec;
-    t_redir *redir;
+	int		bi;
+	char	*argv;
+	t_exec	*exec;
+	t_redir	*redir;
 
-    bi = 0;
-    while (ast->type == REDIR)
-    {
-        redir = (t_redir *)ast;
-        ast = redir->cmd;
-    }
-    exec = (t_exec *)ast;
+	bi = 0;
+	while (ast->type == REDIR)
+	{
+		redir = (t_redir *)ast;
+		ast = redir->cmd;
+	}
+	exec = (t_exec *)ast;
 	if (!exec || !exec->argv)
 		return (bi);
-    argv = exec->argv[0];
-    if (!ft_strcmp(argv, "pwd") || !ft_strcmp(argv, "echo") || !ft_strcmp(argv, "cd") || !ft_strcmp(argv, "env") || !ft_strcmp(argv, "export") || !ft_strcmp(argv, "exit") || !ft_strcmp(argv, "unset"))
-        bi = 1;
-    return (bi);
+	argv = exec->argv[0];
+	if (!ft_strcmp(argv, "pwd") || !ft_strcmp(argv, "echo") || !ft_strcmp(argv,
+			"cd") || !ft_strcmp(argv, "env") || !ft_strcmp(argv, "export")
+		|| !ft_strcmp(argv, "exit") || !ft_strcmp(argv, "unset"))
+		bi = 1;
+	return (bi);
 }
 
-int run_builtin_parent(t_cmd *ast)
+int	run_builtin_parent(t_cmd *ast)
 {
-    if (!isbuiltin(ast))
-        return (-1);
-    run_cmd_b(ast);
-    return (0);
+	if (!isbuiltin(ast))
+		return (-1);
+	run_cmd_b(ast);
+	return (0);
 }

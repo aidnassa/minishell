@@ -12,7 +12,6 @@
 
 #include "header.h"
 
-
 t_env	*newenv(char *name, char *value)
 {
 	t_env	*env;
@@ -95,14 +94,14 @@ t_env	*preenv(char *envp[])
 int	envlen(t_env *env)
 {
 	int		len;
-	t_env *tmp;
+	t_env	*tmp;
 
 	len = 0;
 	if (!env)
 		return (len);
 	tmp = env->next;
 	while (tmp)
-	{	
+	{
 		len++;
 		tmp = tmp->next;
 	}
@@ -111,16 +110,17 @@ int	envlen(t_env *env)
 
 char	**env_to_arr(t_env *env)
 {
-	int	len;
-	int	i;
-	char **arr;
-	t_env *tmp;
+	int		len;
+	int		i;
+	char	**arr;
+	t_env	*tmp;
 
 	if (!env)
 		return (NULL);
 	i = -1;
 	len = envlen(env);
-	tmp = env->next;;
+	tmp = env->next;
+	;
 	arr = malloc(sizeof(char *) * (len + 1));
 	while (++i < len)
 	{
@@ -212,86 +212,88 @@ char	*getenvvalue(t_env *env, char *name)
 	free(name);
 	return (NULL);
 }
-char yesno(char *tmp, char *se)
+char	yesno(char *tmp, char *se)
 {
-       char c;
+	char	c;
 
-       c = '\0';
-       while (tmp <= se)
-       {
-               c = *tmp;
-               if (c == '"' || c == '\'')
-               {
-                       tmp++;
-                       while (tmp <= se && *tmp !=c )
-                               tmp++;
-                       if (*tmp != c)
-                               return (c);
-               }
-               tmp++;
-       }
-       return (c);
+	c = '\0';
+	while (tmp <= se)
+	{
+		c = *tmp;
+		if (c == '"' || c == '\'')
+		{
+			tmp++;
+			while (tmp <= se && *tmp != c)
+				tmp++;
+			if (*tmp != c)
+				return (c);
+		}
+		tmp++;
+	}
+	return (c);
 }
 
-char   *expendenv(t_env *env, char *argv, int heredoc)
+char	*expendenv(t_env *env, char *argv, int heredoc)
 {
-       char *tmp;
-       char *str;
-       char *se;
-       char *sse;
-       char *ee;
+	char	*tmp;
+	char	*str;
+	char	*se;
+	char	*sse;
+	char	*ee;
+	char	yes;
 
-       if (!argv)
-	   		return (argv);
-		str = NULL;
-	    if (*argv == 0)
-               return (str);
-       tmp = argv;
-       while (*tmp)
-       {
-               se = ft_strchr(tmp, '$');
-               if (se)
-               {
-                       str = ft_strjoin(str, ft_strdupv2(tmp, se));
-                       char yes = yesno(argv, se);
-                       sse = se;
-                       tmp = ++se;
-					   if (*se && *se >= '0' && *se <= '9')
-					   {
-							tmp++;
-							continue;
-					   }
-                       while (*tmp && (ft_isalpha(*tmp) || *tmp == '_'))
-						    tmp++;
-                       ee = tmp;
-					   if (se == tmp && (*tmp == '\0'|| *tmp == '$'))
-							str = ft_strjoin(str, ft_strdup("$"));
-					   else if (!heredoc && yes == '\'' && yes != '?')
-					   		str = ft_strjoin(str, ft_strdupv2(sse, ee));
-                       else
-					   {
-						if (*se == '?')
-						{
-							tmp++;
-							str = ft_strjoin(str, getenvvalue(env, ft_strdup("?")));
-						}
-						else
-						{
-							if (!heredoc)
-								str = ft_strjoin(str, ft_strdup("\""));
-							str = ft_strjoin(str, getenvvalue(env, ft_strdupv2(se, ee)));
-							if (!heredoc)
-								str = ft_strjoin(str, ft_strdup("\""));
-						}
-					   }
-               }
-               else
-               {
-                       str = ft_strjoin(str, ft_strdup(tmp));
-                       break;
-               }
-       }
-       return (str);
+	if (!argv)
+		return (argv);
+	str = NULL;
+	if (*argv == 0)
+		return (str);
+	tmp = argv;
+	while (*tmp)
+	{
+		se = ft_strchr(tmp, '$');
+		if (se)
+		{
+			str = ft_strjoin(str, ft_strdupv2(tmp, se));
+			yes = yesno(argv, se);
+			sse = se;
+			tmp = ++se;
+			if (*se && *se >= '0' && *se <= '9')
+			{
+				tmp++;
+				continue ;
+			}
+			while (*tmp && (ft_isalpha(*tmp) || *tmp == '_'))
+				tmp++;
+			ee = tmp;
+			if (se == tmp && (*tmp == '\0' || *tmp == '$'))
+				str = ft_strjoin(str, ft_strdup("$"));
+			else if (!heredoc && yes == '\'' && yes != '?')
+				str = ft_strjoin(str, ft_strdupv2(sse, ee));
+			else
+			{
+				if (*se == '?')
+				{
+					tmp++;
+					str = ft_strjoin(str, getenvvalue(env, ft_strdup("?")));
+				}
+				else
+				{
+					if (!heredoc)
+						str = ft_strjoin(str, ft_strdup("\""));
+					str = ft_strjoin(str, getenvvalue(env, ft_strdupv2(se,
+									ee)));
+					if (!heredoc)
+						str = ft_strjoin(str, ft_strdup("\""));
+				}
+			}
+		}
+		else
+		{
+			str = ft_strjoin(str, ft_strdup(tmp));
+			break ;
+		}
+	}
+	return (str);
 }
 
 void	addenv(t_env *env, char *name, char *value)
@@ -303,7 +305,7 @@ void	addenv(t_env *env, char *name, char *value)
 	{
 		if (ft_strcmp(env2->name, name) == 0)
 		{
-			free(name);	
+			free(name);
 			if (!value)
 				return ;
 			free(env2->value);
