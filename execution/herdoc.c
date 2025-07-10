@@ -22,6 +22,7 @@ t_cmd	*buildheredoc(t_cmd *cmd, char **path, int oflag)
 	char			*tmp;
 	struct termios	tr;
 
+	tmp = NULL;
 	generate_file(fd, oflag);
 	tcgetattr(0, &tr);
 	pid = fork();

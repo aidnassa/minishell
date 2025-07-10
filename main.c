@@ -73,7 +73,6 @@ static int	handle_word(char **s, char *pe, int *r)
 int	gettoken(char **ps, char *pe, char **start, char **end)
 {
 	int		r;
-	int		c;
 	char	*s;
 
 	s = *ps;

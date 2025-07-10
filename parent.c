@@ -48,7 +48,7 @@ void	run_red_b(t_cmd *ast)
 		swap_fd(&fd, &red->fd);
 	else
 	{
-		expand_red(&red->f, red->env, red->oflag);
+		expand_red(&red->f, red->env);
 		fd = open(red->f, red->oflag, 0644);
 		if (file_error(red->f))
 			return ;

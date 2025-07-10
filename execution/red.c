@@ -33,7 +33,7 @@ void	run_red(t_cmd *ast)
 		swap_fd(&fd, &red->fd);
 	else
 	{
-		expand_red(&red->f, red->env, red->oflag);
+		expand_red(&red->f, red->env);
 		fd = open(red->f, red->oflag, 0644);
 		if (file_error(red->f))
 			exit(1);
@@ -55,7 +55,7 @@ void	swap_fd(int *fd, int *rfd)
 	*rfd = 0;
 }
 
-void	expand_red(char **file, t_env *env, int oflag)
+void	expand_red(char **file, t_env *env)
 {
 	char	*tmp;
 
