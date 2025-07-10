@@ -6,7 +6,7 @@
 /*   By: aqrafi <aqrafi@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/10 17:15:42 by aqrafi            #+#    #+#             */
-/*   Updated: 2025/07/10 17:17:32 by aqrafi           ###   ########.fr       */
+/*   Updated: 2025/07/10 17:48:09 by aqrafi           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -79,6 +79,31 @@ void	run_pipe(t_cmd *ast)
 	signal(SIGINT, SIG_IGN);
 	waitpid(pid1, &status, 0);
 	waitpid(pid2, &status, 0);
+	if (WIFEXITED(status))
+		updateenv(ast->env, "?", ft_itoa(WEXITSTATUS(status)));
+	else
+		g_sig = status;
+}
+
+void	run_cmd_solo(t_cmd *ast)
+{
+	int				status;
+	pid_t			pid;
+	struct termios	st;
+
+	tcgetattr(0, &st);
+	if (run_builtin_parent(ast) != -1)
+		return ;
+	pid = fork();
+	signal(SIGINT, SIG_IGN);
+	if (pid == 0)
+	{
+		signal(SIGQUIT, SIG_DFL);
+		signal(SIGINT, SIG_DFL);
+		run_cmd(ast);
+	}
+	waitpid(pid, &status, 0);
+	tcsetattr(0, 0, &st);
 	if (WIFEXITED(status))
 		updateenv(ast->env, "?", ft_itoa(WEXITSTATUS(status)));
 	else

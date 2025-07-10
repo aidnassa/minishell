@@ -411,7 +411,7 @@ t_cmd	*getcmd(t_env *env, char **pb, char *ep)
 	cmd = parsepipe(env, pb, ep);
 	if (!cmd || *pb != ep)
 		return (clean_cmd(cmd), NULL);
-		// error: line processing not completed. example: "ls | | |"
+	// error: line processing not completed. example: "ls | | |"
 	if (cmd->type == PIPE)
 	{
 		p = (t_pipe *)cmd;
@@ -499,43 +499,4 @@ int	main(int argc, char *argv[], char *envp[])
 	}
 	return (0);
 }
-void	run_cmd_solo(t_cmd *ast)
-{
-	int				status;
-	pid_t			pid;
-	struct termios	st;
 
-	tcgetattr(0, &st);
-	if (run_builtin_parent(ast) != -1)
-		return ;
-	pid = fork();
-	signal(SIGINT, SIG_IGN);
-	if (pid == 0)
-	{
-		signal(SIGQUIT, SIG_DFL);
-		signal(SIGINT, SIG_DFL);
-		run_cmd(ast);
-	}
-	waitpid(pid, &status, 0);
-	tcsetattr(0, 0, &st);
-	if (WIFEXITED(status))
-		updateenv(ast->env, "?", ft_itoa(WEXITSTATUS(status)));
-	else
-		g_sig = status;
-}
-
-void	hundl_sig(t_env *env)
-{
-	if (g_sig == 500)
-		updateenv(env, "?", ft_itoa(1));
-	else
-	{
-		signal(SIGKILL, SIG_IGN);
-		printf("\n");
-		if (WTERMSIG(g_sig) == SIGINT)
-			updateenv(env, "?", ft_itoa(1));
-		else
-			updateenv(env, "?", ft_itoa(WTERMSIG(g_sig) + 128));
-	}
-	g_sig = 0;
-}

@@ -1,4 +1,4 @@
-#include "header.h"
+#include "../header.h"
 
 static void	run_cmd_b(t_cmd *ast);
 

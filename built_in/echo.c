@@ -3,14 +3,14 @@
 /*                                                        :::      ::::::::   */
 /*   echo.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: aidnassa <aidnassa@student.1337.ma>        +#+  +:+       +#+        */
+/*   By: aqrafi <aqrafi@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/08 22:51:36 by aidnassa          #+#    #+#             */
-/*   Updated: 2025/05/08 22:51:37 by aidnassa         ###   ########.fr       */
+/*   Updated: 2025/07/10 17:54:03 by aqrafi           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "header.h"
+#include "/minishel/header.h"
 
 static int	ft_strncmp(const char *s1, const char *s2, size_t n)
 {

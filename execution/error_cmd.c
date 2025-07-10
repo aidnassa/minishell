@@ -6,13 +6,13 @@
 /*   By: aqrafi <aqrafi@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/10 17:18:56 by aqrafi            #+#    #+#             */
-/*   Updated: 2025/07/10 17:21:08 by aqrafi           ###   ########.fr       */
+/*   Updated: 2025/07/10 17:46:33 by aqrafi           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "header.h"
 
-extern  int g_sig;
+extern int	g_sig;
 
 void	walkme(char *path, char **ep, char *end)
 {
@@ -33,6 +33,7 @@ void	walkme(char *path, char **ep, char *end)
 	}
 	*ep = p + i;
 }
+
 char	*checkpath(char *path, char *p, char *ep)
 {
 	struct stat	st;
@@ -74,6 +75,7 @@ void	error_cmd(char *path)
 	}
 	hundle_error(path, out);
 }
+
 void	hundle_error(char *path, char *out)
 {
 	ft_putstr_fd(path, 2);
