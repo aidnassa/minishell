@@ -12,7 +12,6 @@
 
 #include "header.h"
 
-
 static void	walkme(char *path, char **ep, char *end)
 {
 	int		i;
@@ -47,10 +46,10 @@ static char	*checkpath(char *path)
 
 static char	*error_cmd(char *path)
 {
-	int			n;
-	char		*p;
-	char		*ep;
-	char		*out;
+	int		n;
+	char	*p;
+	char	*ep;
+	char	*out;
 
 	n = 1;
 	p = path;
@@ -61,15 +60,15 @@ static char	*error_cmd(char *path)
 	{
 		walkme(path, &p, ep);
 		out = checkpath(path);
-		if (out != ERRCMD|| p >= ep)
-			break;
+		if (out != ERRCMD || p >= ep)
+			break ;
 	}
 	return (out);
 }
 void	error(char *path)
 {
-	char *tmp;
-	char *out;
+	char	*tmp;
+	char	*out;
 
 	tmp = ft_strdup(path);
 	ft_putstr_fd("cd: ", 2);

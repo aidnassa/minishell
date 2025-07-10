@@ -52,11 +52,11 @@ int	check(char *s, char *pe)
 
 char	*normilize(char *s)
 {
-	int		i;
-	int		len;
-	char	c;
-	char	*pe;
-	char	*rtn;
+	int i;
+	int len;
+	char c;
+	char *pe;
+	char *rtn;
 
 	i = 0;
 	pe = s + ft_strlen(s);
