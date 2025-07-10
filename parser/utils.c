@@ -6,7 +6,7 @@
 /*   By: aqrafi <aqrafi@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/10 22:00:44 by aqrafi            #+#    #+#             */
-/*   Updated: 2025/07/10 22:00:47 by aqrafi           ###   ########.fr       */
+/*   Updated: 2025/07/10 22:20:21 by aqrafi           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,7 +17,7 @@ int	peek(char **ps, char *es, char *tokn)
 	char	*s;
 
 	s = *ps;
-	while (s < es && ft_strchr(whitespaces, *s))
+	while (s < es && ft_strchr(WHITESPACES, *s))
 		s++;
 	*ps = s;
 	return (*s && ft_strchr(tokn, *s));

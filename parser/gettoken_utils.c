@@ -6,7 +6,7 @@
 /*   By: aqrafi <aqrafi@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/10 21:58:20 by aqrafi            #+#    #+#             */
-/*   Updated: 2025/07/10 21:58:21 by aqrafi           ###   ########.fr       */
+/*   Updated: 2025/07/10 22:20:21 by aqrafi           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,6 @@
 
 void	skip_whitespace(char **s, char *pe)
 {
-	while (*s < pe && ft_strchr(whitespaces, **s))
+	while (*s < pe && ft_strchr(WHITESPACES, **s))
 		(*s)++;
 }

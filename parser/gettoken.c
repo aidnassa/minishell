@@ -6,7 +6,7 @@
 /*   By: aqrafi <aqrafi@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/10 21:57:14 by aqrafi            #+#    #+#             */
-/*   Updated: 2025/07/10 21:57:35 by aqrafi           ###   ########.fr       */
+/*   Updated: 2025/07/10 22:20:21 by aqrafi           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -69,7 +69,7 @@ int	gettoken(char **ps, char *pe, char **start, char **end)
 	char	*s;
 
 	s = *ps;
-	while (s < pe && ft_strchr(whitespaces, *s))
+	while (s < pe && ft_strchr(WHITESPACES, *s))
 		s++;
 	if (start)
 		*start = s;
