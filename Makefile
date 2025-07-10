@@ -1,6 +1,6 @@
 NAME = minishell
 CC = cc 
-FLAGS =   -I ~/.brew/opt/ncurses/include -I ~/.brew/opt/readline/include #-fsanitize=address -g 
+FLAGS =   -I ~/.brew/opt/ncurses/include -I ~/.brew/opt/readline/include -fsanitize=address -g 
 INCLUDES = -L ~/.brew/opt/ncurses/lib -L ~/.brew/opt/readline/lib -l ncurses  -l readline
 BUILTIN = built_in/echo.c  built_in/exit.c built_in/cd.c built_in/pwd.c built_in/parent.c
 EXEC = execution/error_cmd.c execution/file_error.c  execution/herdoc.c execution/pipe.c execution/run_cmd.c execution/red.c

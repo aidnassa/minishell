@@ -101,7 +101,7 @@ void 				run_right(t_cmd *ast);
 void				run_cmd2(t_cmd *ast);
 void    			pipe_exec(t_cmd *cmd, int *pfd, int fd);
 void    			hundle_error(char *path, char *out);
-void 				expand_red(char *file ,t_env *env, int oflag);
+void 				expand_red(char **file ,t_env *env, int oflag);
 void 				swap_fd(int *fd, int *rfd);
 
 // ENVIREMENT
