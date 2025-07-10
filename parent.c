@@ -1,4 +1,4 @@
-#include "../header.h"
+#include "header.h"
 
 static void	run_cmd_b(t_cmd *ast);
 
@@ -37,33 +37,22 @@ static int	run_exec_b(t_cmd *ast)
 	updateenv(exec->env, "?", ft_itoa(status % 256));
 	return (status);
 }
-static void	run_red_b(t_cmd *ast)
+void	run_red_b(t_cmd *ast)
 {
 	t_redir	*red;
 	int		fd;
 	int		old_fd;
-	char	*old;
 
 	red = (t_redir *)ast;
 	if (red->f == NULL)
-	{
-		fd = red->fd;
-		red->fd = 0;
-	}
+		swap_fd(&fd, &red->fd);
 	else
 	{
-		old = red->f;
-		red->f = expendenv(red->env, red->f, 0);
-		free(old);
-		old = red->f;
-		red->f = normilize(red->f, red->f + ft_strlen(red->f));
-		free(old);
+		expand_red(&red->f, red->env, red->oflag);
 		fd = open(red->f, red->oflag, 0644);
+		printf("here now is: [%s]\n", red->f);
 		if (file_error(red->f))
-		{
-			updateenv(ast->env, "?", ft_itoa(1));
 			return ;
-		}
 	}
 	old_fd = dup(red->fd);
 	if (old_fd == -1)
