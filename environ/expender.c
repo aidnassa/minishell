@@ -6,7 +6,7 @@
 /*   By: aqrafi <aqrafi@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/10 21:38:05 by aqrafi            #+#    #+#             */
-/*   Updated: 2025/07/10 21:38:44 by aqrafi           ###   ########.fr       */
+/*   Updated: 2025/07/10 23:52:57 by aqrafi           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -68,7 +68,8 @@ void	process_dollar(t_env *env, t_ah *ah, char **tmp, char **str)
 	while (*tmp[0] && (ft_isalpha(*tmp[0]) || *tmp[0] == '_'))
 		(*tmp)++;
 	ah->ee = *tmp;
-	if (ah->se == *tmp && *tmp[0] != '?' && (*tmp[0] == '\0' || (!ft_isalpha(*tmp[0]) && *tmp[0] != '_')))
+	if (ah->se == *tmp && *tmp[0] != '?' && (*tmp[0] == '\0' 
+			|| (!ft_isalpha(*tmp[0]) && *tmp[0] != '_')))
 		*str = ft_strjoin(*str, ft_strdup("$"));
 	else if (!ah->heredoc && yes == '\'' && yes != '?')
 		*str = ft_strjoin(*str, ft_strdupv2(sse, ah->ee));

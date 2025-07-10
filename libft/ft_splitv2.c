@@ -6,7 +6,7 @@
 /*   By: aqrafi <aqrafi@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/10 21:51:03 by aqrafi            #+#    #+#             */
-/*   Updated: 2025/07/10 21:53:36 by aqrafi           ###   ########.fr       */
+/*   Updated: 2025/07/10 23:52:16 by aqrafi           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -101,7 +101,7 @@ char	**ft_splitv2(char const *s, char c)
 	char	**str;
 	int		cnt;
 
-	if (!s)
+	if (!s && !*s)
 		return (NULL);
 	cnt = count_word(s, c);
 	str = alloc_s(s, c, cnt);
