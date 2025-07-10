@@ -101,7 +101,7 @@ void 				run_right(t_cmd *ast);
 void				run_cmd2(t_cmd *ast);
 void    			pipe_exec(t_cmd *cmd, int *pfd, int fd);
 void    			hundle_error(char *path, char *out);
-void 				expand_red(char **file ,t_env *env, int oflag);
+void 				expand_red(char **file ,t_env *env);
 void 				swap_fd(int *fd, int *rfd);
 
 // ENVIREMENT
@@ -141,6 +141,7 @@ void				fill_herdoc(t_env *env, int *fd, char *path , char *tmp);
 void 				end_fill(char *path, char *str);
 void				walkme(char *path, char **ep, char *end);
 void				error_cmd(char *path);
+char				*skip_whitespaces(char *str);
 
 //sig
 void hundl_sig(t_env *env);

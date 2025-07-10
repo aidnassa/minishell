@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   cd.c                                               :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: aidnassa <aidnassa@student.1337.ma>        +#+  +:+       +#+        */
+/*   By: aqrafi <aqrafi@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/08 22:51:54 by aidnassa          #+#    #+#             */
-/*   Updated: 2025/06/23 16:51:25 by aidnassa         ###   ########.fr       */
+/*   Updated: 2025/07/10 20:16:09 by aqrafi           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,6 +46,7 @@ static char	*error_cmd2(char *path)
 	}
 	return (out);
 }
+
 void	error(char *path)
 {
 	char	*tmp;
@@ -58,6 +59,7 @@ void	error(char *path)
 	ft_putstr_fd(out, 2);
 	free(tmp);
 }
+
 static void	update_pwd(t_env *env)
 {
 	char	*oldpwd;

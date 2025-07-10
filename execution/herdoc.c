@@ -6,7 +6,7 @@
 /*   By: aqrafi <aqrafi@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/10 17:07:57 by aqrafi            #+#    #+#             */
-/*   Updated: 2025/07/10 17:11:10 by aqrafi           ###   ########.fr       */
+/*   Updated: 2025/07/10 20:37:43 by aqrafi           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,7 +26,7 @@ t_cmd	*buildheredoc(t_cmd *cmd, char **path, int oflag)
 	tcgetattr(0, &tr);
 	pid = fork();
 	if (pid == 0)
-		fill_herdoc(cmd->env, fd, *path, tmp);
+		fill_herdoc(cmd->env, fd, *path, tmp = NULL);
 	free(*path);
 	*path = NULL;
 	signal(SIGINT, SIG_IGN);

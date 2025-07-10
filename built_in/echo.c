@@ -6,7 +6,7 @@
 /*   By: aqrafi <aqrafi@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/08 22:51:36 by aidnassa          #+#    #+#             */
-/*   Updated: 2025/07/10 17:54:03 by aqrafi           ###   ########.fr       */
+/*   Updated: 2025/07/10 20:16:23 by aqrafi           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,6 +40,7 @@ int	isnflag(char *argv)
 		return (0);
 	return (1);
 }
+
 int	echocmd(char *argv[])
 {
 	int	n;

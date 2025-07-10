@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   parent.c                                           :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: aqrafi <aqrafi@student.42.fr>              +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/07/10 20:34:30 by aqrafi            #+#    #+#             */
+/*   Updated: 2025/07/10 20:44:42 by aqrafi           ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "header.h"
 
 static void	run_cmd_b(t_cmd *ast);
@@ -48,7 +60,7 @@ void	run_red_b(t_cmd *ast)
 		swap_fd(&fd, &red->fd);
 	else
 	{
-		expand_red(&red->f, red->env, red->oflag);
+		expand_red(&red->f, red->env);
 		fd = open(red->f, red->oflag, 0644);
 		if (file_error(red->f))
 			return ;
