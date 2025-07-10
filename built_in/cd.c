@@ -10,27 +10,8 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "header.h"
+#include "../header.h"
 
-static void	walkme(char *path, char **ep, char *end)
-{
-	int		i;
-	char	*p;
-
-	i = 0;
-	p = *ep;
-	if (path != p && p != end && p[i] == 0)
-		p[i++] = '/';
-	while (p[i] && p[i] != '/')
-		i++;
-	if (p[i] == '/')
-	{
-		while (p[i] == '/' && p[i + 1] == '/')
-			i++;
-		p[i] = 0;
-	}
-	*ep = p + i;
-}
 static char	*checkpath(char *path)
 {
 	struct stat	st;
@@ -44,7 +25,7 @@ static char	*checkpath(char *path)
 	return (ERRCMD);
 }
 
-static char	*error_cmd(char *path)
+static char	*error_cmd2(char *path)
 {
 	int		n;
 	char	*p;
@@ -72,7 +53,7 @@ void	error(char *path)
 
 	tmp = ft_strdup(path);
 	ft_putstr_fd("cd: ", 2);
-	out = error_cmd(tmp);
+	out = error_cmd2(tmp);
 	ft_putstr_fd(path, 2);
 	ft_putstr_fd(out, 2);
 	free(tmp);

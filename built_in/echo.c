@@ -10,7 +10,7 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "/minishel/header.h"
+#include "../header.h"
 
 static int	ft_strncmp(const char *s1, const char *s2, size_t n)
 {

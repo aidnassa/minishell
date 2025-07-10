@@ -139,6 +139,9 @@ char				*ft_strdup(char *s1);
 void 				generate_file(int fd[2], int oflag);
 void				fill_herdoc(t_env *env, int *fd, char *path , char *tmp);
 void 				end_fill(char *path, char *str);
+void				walkme(char *path, char **ep, char *end);
+void				error_cmd(char *path);
+
 //sig
 void hundl_sig(t_env *env);
 
