@@ -35,7 +35,6 @@ void	run_red(t_cmd *ast)
 	{
 		expand_red(&red->f, red->env, red->oflag);
 		fd = open(red->f, red->oflag, 0644);
-		printf("file now is: [%s]\n", red->f);
 		if (file_error(red->f))
 			exit(1);
 	}

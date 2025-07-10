@@ -50,7 +50,6 @@ void	run_red_b(t_cmd *ast)
 	{
 		expand_red(&red->f, red->env, red->oflag);
 		fd = open(red->f, red->oflag, 0644);
-		printf("here now is: [%s]\n", red->f);
 		if (file_error(red->f))
 			return ;
 	}
