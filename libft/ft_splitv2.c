@@ -100,11 +100,9 @@ char	**ft_splitv2(char const *s, char c)
 {
 	char	**str;
 	int		cnt;
-	int		j;
 
 	if (!s)
 		return (NULL);
-	j = 0;
 	cnt = count_word(s, c);
 	str = alloc_s(s, c, cnt);
 	if (!str)

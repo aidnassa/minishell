@@ -41,7 +41,7 @@ static char	*error_cmd2(char *path)
 	{
 		walkme(path, &p, ep);
 		out = checkpath(path);
-		if (out != ERRCMD || p >= ep)
+		if (!ft_strcmp(out, ERRCMD) || p >= ep)
 			break ;
 	}
 	return (out);

@@ -70,7 +70,7 @@ void	error_cmd(char *path)
 	{
 		walkme(path, &p, ep);
 		out = checkpath(path, p, ep);
-		if (out != ERRCMD || p >= ep)
+		if (!ft_strcmp(out, ERRCMD) || p >= ep)
 			break ;
 	}
 	hundle_error(path, out);
@@ -81,7 +81,7 @@ void	hundle_error(char *path, char *out)
 	ft_putstr_fd(path, 2);
 	ft_putstr_fd(out, 2);
 	free(path);
-	if (out == ERRCMD || out == ERRNOENT)
+	if (ft_strcmp(out, ERRCMD) || ft_strcmp(out, ERRNOENT))
 		exit(127);
 	exit(126);
 }
