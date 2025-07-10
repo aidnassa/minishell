@@ -146,6 +146,7 @@ void 				end_fill(char *path, char *str);
 void				walkme(char *path, char **ep, char *end);
 void				error_cmd(char *path);
 int					validname(char *name);
+char				*skip_whitespaces(char *str);
 
 //sig
 void hundl_sig(t_env *env);

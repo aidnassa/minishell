@@ -3,47 +3,67 @@
 /*                                                        :::      ::::::::   */
 /*   exit.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: aidnassa <aidnassa@student.1337.ma>        +#+  +:+       +#+        */
+/*   By: aqrafi <aqrafi@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/25 18:36:36 by aidnassa          #+#    #+#             */
-/*   Updated: 2025/05/25 22:13:07 by aidnassa         ###   ########.fr       */
+/*   Updated: 2025/07/10 20:28:34 by aqrafi           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../header.h"
+
+char	*parse_sign(char *argv, int *signe)
+{
+	*signe = 1;
+	if (*argv == '-' || *argv == '+')
+	{
+		if (*argv == '-')
+			*signe = -1;
+		argv++;
+	}
+	return (argv);
+}
+
+int	validate_digits(char *argv)
+{
+	if (*argv == '\0' || (*argv < '0' || *argv > '9'))
+		return (0);
+	return (1);
+}
+
+char	*parse_number(char *argv, unsigned long *status, int *err)
+{
+	*status = 0;
+	while (*argv >= '0' && *argv <= '9')
+	{
+		*status = (*argv - '0') + (*status * 10);
+		if (*status > LONG_MAX)
+		{
+			*err = 1;
+			return (argv);
+		}
+		argv++;
+	}
+	return (argv);
+}
 
 long	getstatus(char *argv, int *err)
 {
 	unsigned long	status;
 	int				signe;
 
-	status = 0;
-	signe = 1;
-	while (*argv && ft_strchr(whitespaces, *argv))
-		argv++;
-	if (*argv == '-' || *argv == '+')
-	{
-		if (*argv == '-')
-			signe = -1;
-		argv++;
-	}
-	if (*argv == '\0' || (*argv <= '0' && *argv >= '9'))
+	*err = 0;
+	argv = skip_whitespaces(argv);
+	argv = parse_sign(argv, &signe);
+	if (!validate_digits(argv))
 	{
 		*err = 1;
 		return (0);
 	}
-	while (*argv >= '0' && *argv <= '9')
-	{
-		status = (*argv - '0') + (status * 10);
-		if (status > LONG_MAX)
-		{
-			*err = 1;
-			return (0);
-		}
-		argv++;
-	}
-	while (*argv && ft_strchr(whitespaces, *argv))
-		argv++;
+	argv = parse_number(argv, &status, err);
+	if (*err)
+		return (0);
+	argv = skip_whitespaces(argv);
 	if (*argv != '\0')
 	{
 		*err = 1;
