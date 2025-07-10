@@ -25,6 +25,14 @@
 
 // int g_sig;
 
+typedef struct s_ah
+{
+	int		heredoc;
+	char	*argv;
+	char	*se;
+	char	*ee;
+}			t_ah;
+
 typedef struct s_env
 {
 	char			*name;
