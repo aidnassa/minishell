@@ -1,0 +1,38 @@
+#include "../header.h"
+
+t_cmd	*buildexec(t_env *env)
+{
+	t_exec	*cmd;
+
+	cmd = malloc(sizeof(t_exec));
+	ft_memset(cmd, 0, sizeof(t_exec));
+	cmd->type = EXEC;
+	cmd->env = env;
+	return ((t_cmd *)cmd);
+}
+
+t_cmd	*buildredir(t_cmd *cmd, char *f, int oflag, int fd)
+{
+	t_redir	*rcmd;
+
+	rcmd = malloc(sizeof(t_redir));
+	rcmd->type = REDIR;
+	rcmd->cmd = cmd;
+	rcmd->f = f;
+	rcmd->oflag = oflag;
+	rcmd->fd = fd;
+	rcmd->env = cmd->env;
+	return ((t_cmd *)rcmd);
+}
+
+t_cmd	*buildpipe(t_env *env, t_cmd *left, t_cmd *right)
+{
+	t_pipe	*cmd;
+
+	cmd = malloc(sizeof(t_pipe));
+	cmd->type = PIPE;
+	cmd->left = left;
+	cmd->right = right;
+	cmd->env = env;
+	return ((t_cmd *)cmd);
+}

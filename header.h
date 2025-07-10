@@ -80,7 +80,20 @@ typedef struct s_redir
 	t_cmd			*cmd;
 }					t_redir;
 
+//PARSER
+t_cmd				*buildpipe(t_env *env, t_cmd *left, t_cmd *right);
 t_cmd				*buildredir(t_cmd *cmd, char *s, int oflag, int fd);
+t_cmd				*buildexec(t_env *env);
+void				revredir(t_cmd **cmd);
+t_cmd				*parseexec(t_env *env, char **pb, char *ep);
+t_cmd				*parsepipe(t_env *env, char **pb, char *ep);
+t_cmd				*parseredir(t_env *env, t_cmd *cmd, char **pb, char *pe);
+t_cmd				*getcmd(t_env *env, char **pb, char *ep);
+int					gettoken(char **ps, char *pe, char **start, char **end);
+char				**append_argv(char **argv, char *arg);
+int					peek(char **ps, char *es, char *tokn);
+int					envonly(char *s1);
+
 char				**freeall(char **str, int j);
 void				run_cmd(t_cmd *ast);
 void				run_exec(t_cmd *ast);
@@ -147,6 +160,7 @@ void				walkme(char *path, char **ep, char *end);
 void				error_cmd(char *path);
 int					validname(char *name);
 char				*skip_whitespaces(char *str);
+void				skip_whitespace(char **s, char *pe);
 
 //sig
 void hundl_sig(t_env *env);
