@@ -275,165 +275,30 @@ void process_dollar(t_env *env, t_ah *ah, char **tmp, char **str)
 		process_dollar_helper(env, ah, tmp, str);
 }
 
-void	process_dollar_helper(t_env *env, t_ah *ah, char **tmp, char **str)
-{
-	if (*(ah->se) == '?')
-	{
-		(*tmp)++;
-		*str = ft_strjoin(*str, getenvvalue(env, ft_strdup("?")));
-	}
-	else
-	{
-		if (!ah->heredoc)
-			*str = ft_strjoin(*str, ft_strdup("\""));
-		*str = ft_strjoin(*str, getenvvalue(env, ft_strdupv2(ah->se, ah->ee)));
-		if (!ah->heredoc)
-			*str = ft_strjoin(*str, ft_strdup("\""));
-	}
-}
-void process_dollar(t_env *env, t_ah *ah, char **tmp, char **str)
-{
-	int		yes;
-	char	*sse;
-
-	ah->se = ft_strchr(*tmp, '$');
-	*str = ft_strjoin(*str, ft_strdupv2(*tmp, ah->se));
-	yes = yesno(ah->argv, ah->se);
-	sse = ah->se;
-	*tmp = ++(ah->se);
-	if (*(ah->se) && (*(ah->se) >= '0' && *(ah->se) <= '9'))
-	{
-		(*tmp)++;
-		return;
-	}
-	while (*tmp[0] && (ft_isalpha(*tmp[0]) || *tmp[0] == '_'))
-		(*tmp)++;
-	ah->ee = *tmp;
-	if (ah->se == *tmp && (*tmp[0] == '\0'|| *tmp[0] == '$'))
-		*str = ft_strjoin(*str, ft_strdup("$"));
-	else if (!ah->heredoc && yes == '\'' && yes != '?')
-		*str = ft_strjoin(*str, ft_strdupv2(sse, ah->ee));
-	else
-		process_dollar_helper(env, ah, tmp, str);
-}
-
 char	*expendenv(t_env *env, char *argv, int heredoc)
 {
        char *tmp;
        char *str;
-       char *se;
-       char *sse;
-       char *ee;
+	   t_ah	ah;
 
-       if (!argv)
-	   		return (argv);
 		str = NULL;
-	    if (*argv == 0)
-               return (str);
+		ah.heredoc = heredoc;
+		ah.argv = argv;
+		ah.se = NULL;
+		ah.ee = NULL;
        tmp = argv;
-       while (*tmp)
+       while (!tmp || *tmp)
        {
-               se = ft_strchr(tmp, '$');
-               if (se)
-               {
-                       str = ft_strjoin(str, ft_strdupv2(tmp, se));
-                       char yes = yesno(argv, se);
-                       sse = se;
-                       tmp = ++se;
-					   if (*se && *se >= '0' && *se <= '9')
-					   {
-							tmp++;
-							continue;
-					   }
-                       while (*tmp && (ft_isalpha(*tmp) || *tmp == '_'))
-						    tmp++;
-                       ee = tmp;
-					   if (se == tmp && (*tmp == '\0'|| *tmp == '$'))
-							str = ft_strjoin(str, ft_strdup("$"));
-					   else if (!heredoc && yes == '\'' && yes != '?')
-					   		str = ft_strjoin(str, ft_strdupv2(sse, ee));
-                       else
-					   {
-						if (*se == '?')
-						{
-							tmp++;
-							str = ft_strjoin(str, getenvvalue(env, ft_strdup("?")));
-						}
-						else
-						{
-							if (!heredoc)
-								str = ft_strjoin(str, ft_strdup("\""));
-							str = ft_strjoin(str, getenvvalue(env, ft_strdupv2(se, ee)));
-							if (!heredoc)
-								str = ft_strjoin(str, ft_strdup("\""));
-						}
-					   }
-               }
-               else
-               {
-                       str = ft_strjoin(str, ft_strdup(tmp));
-                       break;
-               }
+            if (ft_strchr(tmp, '$'))
+				process_dollar(env, &ah, &tmp, &str);
+            else
+            {
+				str = ft_strjoin(str, ft_strdup(tmp));
+				break;
+			}
        }
        return (str);
 }
-
-// char   *expendenv(t_env *env, char *argv, int heredoc)
-// {
-//        char *tmp;
-//        char *str;
-//        char *se;
-//        char *sse;
-//        char *ee;
-	   
-// 	   str = NULL;
-//        tmp = argv;
-//        while (tmp && *tmp)
-//        {
-//                se = ft_strchr(tmp, '$');
-//                if (se)
-//                {
-//                        str = ft_strjoin(str, ft_strdupv2(tmp, se));
-//                        char yes = yesno(argv, se);
-//                        sse = se;
-//                        tmp = ++se;
-// 					   if (*se && (*se >= '0' && *se <= '9'))
-// 					   {
-// 							tmp++;
-// 							continue;
-// 					   }
-//                        while (*tmp && (ft_isalpha(*tmp) || *tmp == '_'))
-// 						    tmp++;
-//                        ee = tmp;
-// 					   if (se == tmp && (*tmp == '\0'|| *tmp == '$'))
-// 							str = ft_strjoin(str, ft_strdup("$"));
-// 					   else if (!heredoc && yes == '\'' && yes != '?')
-// 					   		str = ft_strjoin(str, ft_strdupv2(sse, ee));
-//                        else
-// 					   {
-// 							if (*se == '?')
-// 							{
-// 								tmp++;
-// 								str = ft_strjoin(str, getenvvalue(env, ft_strdup("?")));
-// 							}
-// 							else
-// 							{
-// 								if (!heredoc)
-// 									str = ft_strjoin(str, ft_strdup("\""));
-// 								str = ft_strjoin(str, getenvvalue(env, ft_strdupv2(se, ee)));
-// 								if (!heredoc)
-// 									str = ft_strjoin(str, ft_strdup("\""));
-// 							}
-// 						}
-//                }
-//                else
-//                {
-//                        str = ft_strjoin(str, ft_strdup(tmp));
-//                        break;
-//                }
-//        }
-//        return (str);
-// }
 
 void	addenv(t_env *env, char *name, char *value)
 {
