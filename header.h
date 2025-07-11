@@ -35,7 +35,7 @@
 # define ERRPERM ": Permission denied\n"
 # define ERRCMD ": command not found\n"
 
-//int g_sig;
+int g_sig;
 
 typedef struct s_ah
 {

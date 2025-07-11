@@ -12,8 +12,6 @@
 
 #include "../header.h"
 
-extern int	g_sig;
-
 void	red_error(int fd, char *str)
 {
 	if (fd != -1)

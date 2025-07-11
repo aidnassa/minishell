@@ -12,8 +12,6 @@
 
 #include "../header.h"
 
-extern int	g_sig;
-
 void	walkme(char *path, char **ep, char *end)
 {
 	int		i;

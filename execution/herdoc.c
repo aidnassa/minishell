@@ -12,8 +12,6 @@
 
 #include "../header.h"
 
-extern int	g_sig;
-
 t_cmd	*buildheredoc(t_cmd *cmd, char **path, int oflag)
 {
 	int				fd[2];

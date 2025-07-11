@@ -1,6 +1,6 @@
 NAME = minishell
 CC = cc 
-FLAGS =  -Wall -Werror -Wextra -I ~/.brew/opt/ncurses/include -I ~/.brew/opt/readline/include -fsanitize=address -g 
+FLAGS =  -Wall -Werror -Wextra -I ~/.brew/opt/ncurses/include -I ~/.brew/opt/readline/include
 INCLUDES = -L ~/.brew/opt/ncurses/lib -L ~/.brew/opt/readline/lib -l ncurses  -l readline
 BUILTIN = built_in/echo.c  built_in/exit.c built_in/cd.c built_in/pwd.c built_in/export.c built_in/exit_utils.c  built_in/unset.c built_in/env.c
 ENVIRON = environ/environ.c environ/expender.c environ/init.c environ/init_utils.c

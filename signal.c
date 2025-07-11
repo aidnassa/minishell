@@ -12,8 +12,6 @@
 
 #include "header.h"
 
-extern int	g_sig;
-
 void	hundlesignal(int sig)
 {
 	if (sig == SIGINT)

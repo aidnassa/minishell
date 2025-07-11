@@ -12,8 +12,6 @@
 
 #include "header.h"
 
-int		g_sig;
-
 t_cmd	*parseline(t_env *env, char *s)
 {
 	char	*pe;

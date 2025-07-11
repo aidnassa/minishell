@@ -12,8 +12,6 @@
 
 #include "../header.h"
 
-extern int	g_sig;
-
 void	run_cmd(t_cmd *ast)
 {
 	if (!ast)

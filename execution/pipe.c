@@ -12,8 +12,6 @@
 
 #include "../header.h"
 
-extern int	g_sig;
-
 void	run_right(t_cmd *ast)
 {
 	t_pipe	*pip;
