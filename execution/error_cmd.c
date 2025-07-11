@@ -80,7 +80,7 @@ void	error_cmd(char *path)
 
 void	hundle_error(char *path, char *e, char *out)
 {
-	int n;
+	int	n;
 
 	n = -1;
 	while (path && &path[++n] < e)
