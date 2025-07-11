@@ -82,8 +82,7 @@ void	hundle_error(char *path, char *e, char *out)
 {
 	int	n;
 
-	n = -1;
-	while (path && &path[++n] < e)
+	n = -1;	while (path && &path[++n] < e)
 	{
 		if (path[n] == '\0')
 			path[n] = '/';

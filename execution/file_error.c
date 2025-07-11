@@ -35,6 +35,8 @@ char	*file_error(char *path)
 	char	*out;
 
 	p = path;
+	if (!path)
+		return (NULL);
 	ep = p + ft_strlen(path);
 	while (*p == '/')
 		p++;
