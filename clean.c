@@ -35,7 +35,6 @@ void	clean_env(t_env *env)
 		clean_env_node(tmp);
 		tmp = next;
 	}
-	env = NULL;
 }
 
 void	clean_exec(t_exec *exec)
@@ -49,7 +48,6 @@ void	clean_exec(t_exec *exec)
 		free(exec->argv[i]);
 	free(exec->argv);
 	free(exec);
-	exec = NULL;
 }
 
 void	clean_redir(t_redir *redir)
@@ -61,7 +59,6 @@ void	clean_redir(t_redir *redir)
 	free(redir->f);
 	clean_cmd(redir->cmd);
 	free(redir);
-	redir = NULL;
 }
 
 void	clean_cmd(t_cmd *cmd)
@@ -78,5 +75,4 @@ void	clean_cmd(t_cmd *cmd)
 		clean_cmd(((t_pipe *)cmd)->right);
 		free(cmd);
 	}
-	cmd = NULL;
 }
