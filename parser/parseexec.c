@@ -94,7 +94,7 @@ t_cmd	*parseexec(t_env *env, char **pb, char *ep)
 			return (clean_cmd(rcmd), NULL);
 		r = process_token(env, pb, ep, cmd);
 		if (r == -1)
-			return (clean_cmd(rcmd), NULL);
+			return (updateenv(env, "?", ft_itoa(258)), clean_cmd(rcmd), NULL);
 		if (!r)
 			break ;
 		rcmd = parseredir(env, rcmd, pb, ep);
