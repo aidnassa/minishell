@@ -55,7 +55,7 @@ static int	handle_word(char **s, char *pe, int *r)
 			if (**s != c)
 			{
 				ft_putstr_fd("quotes not balanced\n", 2);
-				return (0);
+				return (*r = -1, 0);
 			}
 		}
 		(*s)++;

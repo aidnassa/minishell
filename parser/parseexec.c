@@ -24,7 +24,7 @@ static int	process_token(t_env *env, char **pb, char *ep, t_exec *cmd)
 	char	*e;
 
 	tkn = gettoken(pb, ep, &s, &e);
-	if (!tkn)
+	if (!tkn || tkn == -1)
 		return (0);
 	if (tkn != 'x')
 		return (0);

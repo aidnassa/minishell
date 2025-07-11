@@ -47,10 +47,7 @@ char	*init_normalize(char *p, char *pe, int *len)
 		return (0);
 	*len = check(p, pe);
 	if (*len == -1)
-	{
-		ft_putstr_fd("quotes not balanced\n", 2);
 		return (0);
-	}
 	s = malloc((*len + 1) * sizeof(char));
 	if (!s)
 		return (0);
