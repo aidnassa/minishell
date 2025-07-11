@@ -81,8 +81,8 @@ void	run_pipe(t_cmd *ast)
 	waitpid(pid2, &status, 0);
 	if (WIFEXITED(status))
 		updateenv(ast->env, "?", ft_itoa(WEXITSTATUS(status)));
-	else
-		g_sig = status;
+	else if (WTERMSIG(status) == SIGINT) 
+		g_sig = SIGINT;
 }
 
 void	run_cmd_solo(t_cmd *ast)
@@ -106,6 +106,6 @@ void	run_cmd_solo(t_cmd *ast)
 	tcsetattr(0, 0, &st);
 	if (WIFEXITED(status))
 		updateenv(ast->env, "?", ft_itoa(WEXITSTATUS(status)));
-	else
-		g_sig = status;
+	else if (WTERMSIG(status) == SIGINT) 
+		g_sig = SIGINT;
 }

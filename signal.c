@@ -22,13 +22,13 @@ void	hundlesignal(int sig)
 		rl_on_new_line();
 		rl_replace_line("", 0);
 		rl_redisplay();
-		g_sig = 500;
+		g_sig = SIGINT;
 	}
 }
 
 void	hundl_sig(t_env *env)
 {
-	if (g_sig == 500)
+	if (g_sig == SIGINT)
 		updateenv(env, "?", ft_itoa(1));
 	else
 	{
