@@ -24,7 +24,6 @@ static int	process_token(t_env *env, char **pb, char *ep, t_exec *cmd)
 	char	*e;
 
 	tkn = gettoken(pb, ep, &s, &e);
-	printf("==tkn: [%d]\n", tkn);
 	if (tkn == -1)
 		return (-1);
 	if (!tkn || tkn != 'x')

@@ -68,7 +68,6 @@ void	clean_cmd(t_cmd *cmd)
 {
 	if (!cmd)
 		return ;
-	printf("clean_cmd: [%p][%d]\n", cmd, cmd->type);
 	if (cmd->type == EXEC)
 		clean_exec((t_exec *)cmd);
 	else if (cmd->type == REDIR)
