@@ -59,7 +59,7 @@ void	free_arg(char **str)
 	int	i;
 
 	i = -1;
-	if (!str || !*str)
+	if (!str)
 		return ;
 	while (str[++i])
 		free(str[i]);

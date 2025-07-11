@@ -109,7 +109,7 @@ void				run_cmd(t_cmd *ast);
 void				run_exec(t_cmd *ast);
 char				*hundel_quotes(char ch, char c, char **s);
 char				**ft_split(char *s, char c);
-char				**ft_splitv2(const char *str, char c);
+char				**ft_splitv2(char *str, char c);
 char				*get_path(t_env *env, char *str);
 void				run_pipe(t_cmd *ast);
 void				run_red(t_cmd *ast);

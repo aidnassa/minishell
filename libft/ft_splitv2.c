@@ -96,12 +96,12 @@ static char	**copy_s(char **str, const char *s, char c, int cnt)
 	return (str);
 }
 
-char	**ft_splitv2(char const *s, char c)
+char	**ft_splitv2(char *s, char c)
 {
 	char	**str;
 	int		cnt;
 
-	if (!s && !*s)
+	if (!s)
 		return (NULL);
 	cnt = count_word(s, c);
 	str = alloc_s(s, c, cnt);
