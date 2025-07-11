@@ -6,7 +6,7 @@
 /*   By: aqrafi <aqrafi@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/10 17:27:11 by aqrafi            #+#    #+#             */
-/*   Updated: 2025/07/10 21:31:59 by aqrafi           ###   ########.fr       */
+/*   Updated: 2025/07/11 18:15:02 by aqrafi           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,14 +30,16 @@ void	hundl_sig(t_env *env)
 {
 	if (g_sig == SIGINT)
 		updateenv(env, "?", ft_itoa(1));
-	else
-	{
-		signal(SIGKILL, SIG_IGN);
-		printf("\n");
-		if (WTERMSIG(g_sig) == SIGINT)
-			updateenv(env, "?", ft_itoa(1));
-		else
-			updateenv(env, "?", ft_itoa(WTERMSIG(g_sig) + 128));
-	}
+	else if (g_sig == SIGQUIT)
+		updateenv(env, "?", ft_itoa(131));
 	g_sig = 0;
+}
+
+void	updtae_sig(int status)
+{
+	if (WTERMSIG(status) == SIGINT)
+		g_sig = SIGINT;
+	else if (WTERMSIG(status) == SIGQUIT)
+		g_sig = SIGQUIT;
+	printf("\n");
 }

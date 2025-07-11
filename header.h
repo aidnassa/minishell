@@ -6,7 +6,7 @@
 /*   By: aqrafi <aqrafi@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/10 22:23:28 by aqrafi            #+#    #+#             */
-/*   Updated: 2025/07/10 22:23:29 by aqrafi           ###   ########.fr       */
+/*   Updated: 2025/07/11 18:18:03 by aqrafi           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -175,6 +175,7 @@ void				skip_whitespace(char **s, char *pe);
 
 //sig
 void				hundl_sig(t_env *env);
+void				updtae_sig(int status);
 
 // ERROR
 void				red_error(int fd, char *str);

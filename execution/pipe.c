@@ -6,7 +6,7 @@
 /*   By: aqrafi <aqrafi@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/10 17:15:42 by aqrafi            #+#    #+#             */
-/*   Updated: 2025/07/10 17:48:09 by aqrafi           ###   ########.fr       */
+/*   Updated: 2025/07/11 18:17:27 by aqrafi           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -81,8 +81,8 @@ void	run_pipe(t_cmd *ast)
 	waitpid(pid2, &status, 0);
 	if (WIFEXITED(status))
 		updateenv(ast->env, "?", ft_itoa(WEXITSTATUS(status)));
-	else if (WTERMSIG(status) == SIGINT) 
-		g_sig = SIGINT;
+	else if (WIFSIGNALED(status)) 
+		updtae_sig(status);
 }
 
 void	run_cmd_solo(t_cmd *ast)
@@ -106,6 +106,6 @@ void	run_cmd_solo(t_cmd *ast)
 	tcsetattr(0, 0, &st);
 	if (WIFEXITED(status))
 		updateenv(ast->env, "?", ft_itoa(WEXITSTATUS(status)));
-	else if (WTERMSIG(status) == SIGINT) 
-		g_sig = SIGINT;
+	else if (WIFSIGNALED(status)) 
+		updtae_sig(status);
 }
