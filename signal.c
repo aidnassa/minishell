@@ -35,7 +35,7 @@ void	hundl_sig(t_env *env)
 	g_sig = 0;
 }
 
-void	updtae_sig(int status)
+void	update_sig(int status)
 {
 	if (WTERMSIG(status) == SIGINT)
 		g_sig = SIGINT;

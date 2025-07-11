@@ -82,7 +82,7 @@ void	run_pipe(t_cmd *ast)
 	if (WIFEXITED(status))
 		updateenv(ast->env, "?", ft_itoa(WEXITSTATUS(status)));
 	else if (WIFSIGNALED(status)) 
-		updtae_sig(status);
+		update_sig(status);
 }
 
 void	run_cmd_solo(t_cmd *ast)
@@ -107,5 +107,5 @@ void	run_cmd_solo(t_cmd *ast)
 	if (WIFEXITED(status))
 		updateenv(ast->env, "?", ft_itoa(WEXITSTATUS(status)));
 	else if (WIFSIGNALED(status)) 
-		updtae_sig(status);
+		update_sig(status);
 }

@@ -36,7 +36,7 @@ t_cmd	*buildheredoc(t_cmd *cmd, char **path, int oflag)
 	close(fd[0]);
 	if (WIFSIGNALED(status))
 	{
-		updtae_sig(status);
+		update_sig(status);
 		close(fd[1]);
 		return (clean_cmd(cmd), NULL);
 	}

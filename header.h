@@ -175,7 +175,7 @@ void				skip_whitespace(char **s, char *pe);
 
 //sig
 void				hundl_sig(t_env *env);
-void				updtae_sig(int status);
+void				update_sig(int status);
 
 // ERROR
 void				red_error(int fd, char *str);
