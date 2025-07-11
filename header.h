@@ -27,6 +27,7 @@
 # include <readline/history.h>
 # include "readline/readline.h"
 
+# define MAX_ARG 262144
 # define WHITESPACES "\t\v\n\r "
 # define ERRNOENT ": No such file or directory\n"
 # define ERRNODIR ": Not a directory\n"

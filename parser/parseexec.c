@@ -77,7 +77,7 @@ static int	expand_single_arg(char *s2, t_exec *cmd)
 t_cmd	*parseexec(t_env *env, char **pb, char *ep)
 {
 	int		idx;
-	int 	r;
+	int		r;
 	t_cmd	*rcmd;
 	t_exec	*cmd;
 
@@ -91,15 +91,14 @@ t_cmd	*parseexec(t_env *env, char **pb, char *ep)
 		return (NULL);
 	while (rcmd && !peek(pb, ep, "|"))
 	{
-		if (idx > 1024)
-			return (NULL);
+		if (idx++ > MAX_ARG)
+			return (clean_cmd(rcmd), NULL);
 		r = process_token(env, pb, ep, cmd);
 		if (r == -1)
 			return (clean_cmd(rcmd), NULL);
 		if (!r)
 			break ;
 		rcmd = parseredir(env, rcmd, pb, ep);
-		idx++;
 	}
 	return (rcmd);
 }
