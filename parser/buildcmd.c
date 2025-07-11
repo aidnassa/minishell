@@ -20,6 +20,7 @@ t_cmd	*buildexec(t_env *env)
 	ft_memset(cmd, 0, sizeof(t_exec));
 	cmd->type = EXEC;
 	cmd->env = env;
+	printf("build_exec: [%p]\n", cmd);
 	return ((t_cmd *)cmd);
 }
 
@@ -34,6 +35,7 @@ t_cmd	*buildredir(t_cmd *cmd, char *f, int oflag, int fd)
 	rcmd->oflag = oflag;
 	rcmd->fd = fd;
 	rcmd->env = cmd->env;
+	printf("build_redir: [%p]\n", rcmd);
 	return ((t_cmd *)rcmd);
 }
 
@@ -46,5 +48,6 @@ t_cmd	*buildpipe(t_env *env, t_cmd *left, t_cmd *right)
 	cmd->left = left;
 	cmd->right = right;
 	cmd->env = env;
+	printf("build_pipe: [%p]\n", cmd);
 	return ((t_cmd *)cmd);
 }

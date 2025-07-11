@@ -24,9 +24,10 @@ static int	process_token(t_env *env, char **pb, char *ep, t_exec *cmd)
 	char	*e;
 
 	tkn = gettoken(pb, ep, &s, &e);
-	if (!tkn || tkn == -1)
-		return (0);
-	if (tkn != 'x')
+	printf("==tkn: [%d]\n", tkn);
+	if (tkn == -1)
+		return (-1);
+	if (!tkn || tkn != 'x')
 		return (0);
 	return (handle_token_expansion(env, s, e, cmd));
 }
@@ -76,6 +77,7 @@ static int	expand_single_arg(char *s2, t_exec *cmd)
 t_cmd	*parseexec(t_env *env, char **pb, char *ep)
 {
 	int		idx;
+	int 	r;
 	t_cmd	*rcmd;
 	t_exec	*cmd;
 
@@ -91,7 +93,10 @@ t_cmd	*parseexec(t_env *env, char **pb, char *ep)
 	{
 		if (idx > 1024)
 			return (NULL);
-		if (!process_token(env, pb, ep, cmd))
+		r = process_token(env, pb, ep, cmd);
+		if (r == -1)
+			return (clean_cmd(rcmd), NULL);
+		if (!r)
 			break ;
 		rcmd = parseredir(env, rcmd, pb, ep);
 		idx++;
