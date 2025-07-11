@@ -70,7 +70,7 @@ void	error_cmd(char *path)
 	{
 		walkme(path, &p, ep);
 		out = checkpath(path, p, ep);
-		if (!ft_strcmp(out, ERRCMD) || p >= ep)
+		if (ft_strcmp(out, ERRCMD) || p >= ep)
 			break ;
 	}
 	hundle_error(path, out);
