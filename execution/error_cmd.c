@@ -54,6 +54,7 @@ void	error_cmd(char *path)
 	int		n;
 	char	*p;
 	char	*ep;
+	char	*e;
 	char	*out;
 
 	n = 1;
@@ -64,6 +65,7 @@ void	error_cmd(char *path)
 	}
 	p = path;
 	ep = path + ft_strlen(path);
+	e = ep;
 	while (*p == '/')
 		p++;
 	while (n)
@@ -73,11 +75,19 @@ void	error_cmd(char *path)
 		if (ft_strcmp(out, ERRCMD) || p >= ep)
 			break ;
 	}
-	hundle_error(path, out);
+	hundle_error(path, e, out);
 }
 
-void	hundle_error(char *path, char *out)
+void	hundle_error(char *path, char *e, char *out)
 {
+	int n;
+
+	n = -1;
+	while (path && &path[++n] < e)
+	{
+		if (path[n] == '\0')
+			path[n] = '/';
+	}
 	ft_putstr_fd(path, 2);
 	ft_putstr_fd(out, 2);
 	free(path);

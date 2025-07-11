@@ -123,7 +123,7 @@ void				run_cmd_solo(t_cmd *ast);
 void				run_right(t_cmd *ast);
 void				run_cmd2(t_cmd *ast);
 void				pipe_exec(t_cmd *cmd, int *pfd, int fd);
-void				hundle_error(char *path, char *out);
+void				hundle_error(char *path, char *e, char *out);
 void				expand_red(char **file, t_env *env);
 void				swap_fd(int *fd, int *rfd);
 int					isbuiltin(t_cmd *ast);
